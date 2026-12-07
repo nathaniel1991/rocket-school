@@ -657,6 +657,171 @@
     </div>
   </div>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      query,
+      orderBy
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyD1S-lszbcSqXQzaOtFDyV8AsMlMojy7Q",
+      authDomain: "rocket-school-quiz.firebaseapp.com",
+      projectId: "rocket-school-quiz",
+      storageBucket: "rocket-school-quiz.firebasestorage.app",
+      messagingSenderId: "769219672503",
+      appId: "1:769219672503:web:dc1c076b5a0778de515032"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const localFallback = {
+      get(key, def) {
+        try {
+          const raw = localStorage.getItem("rs_cache_" + key);
+          return raw ? JSON.parse(raw) : def;
+        } catch {
+          return def;
+        }
+      },
+      set(key, val) {
+        try {
+          localStorage.setItem("rs_cache_" + key, JSON.stringify(val));
+        } catch {}
+      }
+    };
+
+    window.RocketFirestore = {
+      async listUsers() {
+        try {
+          const snap = await getDocs(collection(db, "users"));
+          const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          localFallback.set("users", list);
+          return list;
+        } catch (err) {
+          console.error("Firestore listUsers:", err);
+          return localFallback.get("users", []);
+        }
+      },
+
+      async saveUser(user) {
+        const id = String(user.id || user.email).replace(/[^a-zA-Z0-9_-]/g, "_");
+        const payload = { ...user, id, updatedAt: new Date().toISOString() };
+        localFallback.set("last_user_" + id, payload);
+        await setDoc(doc(db, "users", id), payload, { merge: true });
+        return payload;
+      },
+
+      async deleteUser(userId) {
+        const id = String(userId).replace(/[^a-zA-Z0-9_-]/g, "_");
+        await deleteDoc(doc(db, "users", id));
+      },
+
+      async getSettings() {
+        try {
+          const ref = doc(db, "settings", "global");
+          const snap = await getDoc(ref);
+          const data = snap.exists() ? snap.data() : null;
+          if (data) localFallback.set("settings", data);
+          return data;
+        } catch (err) {
+          console.error("Firestore getSettings:", err);
+          return localFallback.get("settings", null);
+        }
+      },
+
+      async saveSettings(settings) {
+        const cleanSettings = {
+          language: settings.language || "fr",
+          orgName: settings.orgName || "Rocket School",
+          orgSubtitle: settings.orgSubtitle || { fr: "", en: "" },
+          logoUrl: settings.logoUrl || "",
+          logoFallback: settings.logoFallback || "RS",
+          updatedAt: new Date().toISOString()
+        };
+        localFallback.set("settings", cleanSettings);
+        await setDoc(doc(db, "settings", "global"), cleanSettings, { merge: true });
+        return cleanSettings;
+      },
+
+      async listQuizzes() {
+        try {
+          const snap = await getDocs(collection(db, "quizzes"));
+          const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          localFallback.set("quizzes", list);
+          return list;
+        } catch (err) {
+          console.error("Firestore listQuizzes:", err);
+          return localFallback.get("quizzes", []);
+        }
+      },
+
+      async saveQuiz(quiz) {
+        const id = String(quiz.id);
+        const payload = { ...quiz, id, updatedAt: new Date().toISOString() };
+        await setDoc(doc(db, "quizzes", id), payload, { merge: true });
+        return payload;
+      },
+
+      async deleteQuiz(quizId) {
+        await deleteDoc(doc(db, "quizzes", String(quizId)));
+      },
+
+      async addResult(result) {
+        const scoreNum = Number(result.score ?? 0);
+        const payload = {
+          ...result,
+          id: String(result.id || ("res-" + Date.now())),
+          score: scoreNum,
+          actionPlanRequired: scoreNum < 85,
+          createdAt: result.createdAt || result.submittedAt || new Date().toISOString()
+        };
+        await setDoc(doc(db, "results", payload.id), payload, { merge: true });
+        return payload;
+      },
+
+      async updateResultFeedback(resultId, feedback) {
+        await updateDoc(doc(db, "results", String(resultId)), {
+          observation: feedback,
+          trainerFeedback: feedback,
+          reviewedAt: new Date().toISOString()
+        });
+      },
+
+      async deleteResult(resultId) {
+        await deleteDoc(doc(db, "results", String(resultId)));
+      },
+
+      subscribeResults(callback) {
+        const q = query(collection(db, "results"), orderBy("createdAt", "desc"));
+        return onSnapshot(
+          q,
+          snap => {
+            const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            localFallback.set("results", rows);
+            callback(rows);
+          },
+          err => {
+            console.error("Firestore subscribeResults:", err);
+            callback(localFallback.get("results", []));
+          }
+        );
+      }
+    };
+
+    window.dispatchEvent(new Event("rocket-firestore-ready"));
+  </script>
   <script>
     (function () {
       "use strict";
@@ -1300,6 +1465,111 @@
         state = fresh;
         saveState();
       }
+
+      /* ==================== SYNCHRONISATION CLOUD FIRESTORE ==================== */
+      var unsubscribeResultsListener = null;
+
+      function hasFirestore() {
+        return typeof window !== "undefined" && !!window.RocketFirestore;
+      }
+
+      function sortResultsChronologically(rows) {
+        return (Array.isArray(rows) ? rows.slice() : []).sort(function (a, b) {
+          var da = Date.parse(a.submittedAt || a.createdAt || 0) || 0;
+          var db = Date.parse(b.submittedAt || b.createdAt || 0) || 0;
+          return da - db;
+        });
+      }
+
+      function syncResultsRealtime() {
+        if (!hasFirestore() || typeof window.RocketFirestore.subscribeResults !== "function") return;
+        if (typeof unsubscribeResultsListener === "function") {
+          unsubscribeResultsListener();
+          unsubscribeResultsListener = null;
+        }
+        unsubscribeResultsListener = window.RocketFirestore.subscribeResults(function (rows) {
+          var ordered = sortResultsChronologically(rows);
+          if (JSON.stringify(ordered) !== JSON.stringify(state.results || [])) {
+            state.results = ordered;
+            saveState();
+            if (getCurrentUser() && (!state.session.runner || state.session.runner.step === "completed")) {
+              renderApp();
+            }
+          }
+        });
+      }
+
+      function hydrateFromFirestore() {
+        if (!hasFirestore()) return;
+        syncResultsRealtime();
+
+        Promise.all([
+          window.RocketFirestore.listUsers(),
+          window.RocketFirestore.getSettings(),
+          window.RocketFirestore.listQuizzes()
+        ]).then(function (res) {
+          var cloudUsers = res[0] || [];
+          var cloudSettings = res[1];
+          var cloudQuizzes = res[2] || [];
+          var changed = false;
+
+          if (cloudUsers.length > 0) {
+            state.users = cloudUsers;
+            if (state.session.currentUserId && !getCurrentUser()) {
+              state.session.currentUserId = null;
+            }
+            changed = true;
+          } else if ((state.users || []).length > 0) {
+            state.users.forEach(function (u) {
+              window.RocketFirestore.saveUser(u).catch(function (err) {
+                console.error("Firestore seed user:", err);
+              });
+            });
+          }
+
+          if (cloudSettings && typeof cloudSettings === "object") {
+            state.settings = Object.assign({}, state.settings, {
+              language: cloudSettings.language || state.settings.language,
+              orgName: cloudSettings.orgName || state.settings.orgName,
+              orgSubtitle: Object.assign({}, state.settings.orgSubtitle || {}, cloudSettings.orgSubtitle || {}),
+              logoUrl: cloudSettings.logoUrl !== undefined ? cloudSettings.logoUrl : state.settings.logoUrl,
+              logoFallback: cloudSettings.logoFallback || state.settings.logoFallback
+            });
+            changed = true;
+          } else if (state.settings) {
+            window.RocketFirestore.saveSettings(state.settings).catch(function (err) {
+              console.error("Firestore seed settings:", err);
+            });
+          }
+
+          if (cloudQuizzes.length > 0) {
+            state.quizzes = cloudQuizzes;
+            changed = true;
+          } else if ((state.quizzes || []).length > 0) {
+            state.quizzes.forEach(function (q) {
+              window.RocketFirestore.saveQuiz(q).catch(function (err) {
+                console.error("Firestore seed quiz:", err);
+              });
+            });
+          }
+
+          if ((state.results || []).length > 0) {
+            state.results.forEach(function (r) {
+              window.RocketFirestore.addResult(r).catch(function (err) {
+                console.error("Firestore seed result:", err);
+              });
+            });
+          }
+
+          if (changed) {
+            saveState();
+            renderApp();
+          }
+        }).catch(function (err) {
+          console.error("Firestore hydrateFromFirestore:", err);
+        });
+      }
+
 
       /* ==================== OUTILS GÉNÉRAUX ==================== */
       function esc(val) {
@@ -2221,6 +2491,11 @@
 
         state.results.push(resultObj);
         run.step = "completed";
+        if (hasFirestore()) {
+          window.RocketFirestore.addResult(resultObj).catch(function (err) {
+            console.error("Firestore addResult:", err);
+          });
+        }
         run.completedResultId = resultObj.id;
         saveState();
         renderApp();
@@ -2231,6 +2506,11 @@
         document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
           btn.addEventListener("click", function () {
             state.settings.language = btn.getAttribute("data-set-lang") || "fr";
+            if (hasFirestore()) {
+              window.RocketFirestore.saveSettings(state.settings).catch(function (err) {
+                console.error("Firestore saveSettings lang:", err);
+              });
+            }
             saveState();
             renderApp();
           });
@@ -2294,6 +2574,11 @@
 
             state.users.push(newAdmin);
             state.session.currentUserId = newAdmin.id;
+            if (hasFirestore()) {
+              window.RocketFirestore.saveUser(newAdmin).catch(function (err) {
+                console.error("Firestore saveUser admin:", err);
+              });
+            }
             state.session.activeTab = "dashboard";
             state.session.authMode = "login";
             saveState();
@@ -2476,6 +2761,11 @@
             var user = (state.users || []).find(function (u) { return normEmail(u.email) === normEmail(rec.email); });
             if (user) {
               user.password = p1;
+              if (hasFirestore()) {
+                window.RocketFirestore.saveUser(user).catch(function (err) {
+                  console.error("Firestore saveUser recovery:", err);
+                });
+              }
             }
             state.session.authMode = "login";
             state.session.recovery.step = 1;
@@ -2635,6 +2925,11 @@
             };
             state.quizzes.push(newQ);
             state.session.editingQuizId = newQ.id;
+            if (hasFirestore()) {
+              window.RocketFirestore.saveQuiz(newQ).catch(function (err) {
+                console.error("Firestore saveQuiz create:", err);
+              });
+            }
             saveState();
             renderApp();
           });
@@ -2659,6 +2954,11 @@
               onConfirm: function () {
                 state.quizzes = state.quizzes.filter(function (q) { return q.id !== qid; });
                 if (state.session.editingQuizId === qid) state.session.editingQuizId = null;
+                if (hasFirestore() && typeof window.RocketFirestore.deleteQuiz === "function") {
+                  window.RocketFirestore.deleteQuiz(qid).catch(function (err) {
+                    console.error("Firestore deleteQuiz:", err);
+                  });
+                }
                 saveState();
                 renderApp();
               }
@@ -2670,6 +2970,11 @@
         if (closeEditorBtn) {
           closeEditorBtn.addEventListener("click", function () {
             state.session.editingQuizId = null;
+            if (hasFirestore()) {
+              window.RocketFirestore.saveQuiz(quiz).catch(function (err) {
+                console.error("Firestore saveQuiz edit:", err);
+              });
+            }
             saveState();
             renderApp();
           });
@@ -2820,6 +3125,11 @@
             saveB.textContent = t("saveBtn");
             saveB.addEventListener("click", function () {
               res.observation = ((document.getElementById("modal-obs-input") || {}).value || "").trim();
+              if (hasFirestore() && typeof window.RocketFirestore.updateResultFeedback === "function") {
+                window.RocketFirestore.updateResultFeedback(res.id, res.observation).catch(function (err) {
+                  console.error("Firestore updateResultFeedback:", err);
+                });
+              }
               backdrop.classList.remove("open");
               saveState();
               renderApp();
@@ -2840,6 +3150,11 @@
               showCancel: true,
               onConfirm: function () {
                 state.results = state.results.filter(function (r) { return r.id !== rid; });
+                if (hasFirestore() && typeof window.RocketFirestore.deleteResult === "function") {
+                  window.RocketFirestore.deleteResult(rid).catch(function (err) {
+                    console.error("Firestore deleteResult:", err);
+                  });
+                }
                 saveState();
                 renderApp();
               }
@@ -2887,7 +3202,7 @@
               return;
             }
 
-            state.users.push({
+            var createdUser = {
               id: "user-" + Date.now(),
               role: role,
               name: name,
@@ -2896,7 +3211,13 @@
               password: pw,
               active: true,
               createdAt: new Date().toISOString()
-            });
+            };
+            state.users.push(createdUser);
+            if (hasFirestore()) {
+              window.RocketFirestore.saveUser(createdUser).catch(function (err) {
+                console.error("Firestore saveUser create:", err);
+              });
+            }
             saveState();
             renderApp();
           });
@@ -2911,6 +3232,11 @@
             var u = (state.users || []).find(function (item) { return item.id === uid; });
             if (u && sel) {
               u.role = sel.value;
+              if (hasFirestore()) {
+                window.RocketFirestore.saveUser(u).catch(function (err) {
+                  console.error("Firestore saveUser role:", err);
+                });
+              }
               saveState();
               renderApp();
             }
@@ -2923,6 +3249,11 @@
             var u = (state.users || []).find(function (item) { return item.id === uid; });
             if (u) {
               u.active = u.active === false;
+              if (hasFirestore()) {
+                window.RocketFirestore.saveUser(u).catch(function (err) {
+                  console.error("Firestore saveUser active:", err);
+                });
+              }
               saveState();
               renderApp();
             }
@@ -2954,6 +3285,11 @@
               var np = (document.getElementById("modal-new-user-pw") || {}).value || "";
               if (np.length >= 6) {
                 u.password = np;
+                if (hasFirestore()) {
+                  window.RocketFirestore.saveUser(u).catch(function (err) {
+                    console.error("Firestore saveUser pw:", err);
+                  });
+                }
                 saveState();
               }
               backdrop.classList.remove("open");
@@ -2975,6 +3311,11 @@
               showCancel: true,
               onConfirm: function () {
                 state.users = state.users.filter(function (u) { return u.id !== uid; });
+                if (hasFirestore() && typeof window.RocketFirestore.deleteUser === "function") {
+                  window.RocketFirestore.deleteUser(uid).catch(function (err) {
+                    console.error("Firestore deleteUser:", err);
+                  });
+                }
                 saveState();
                 renderApp();
               }
@@ -2991,6 +3332,11 @@
             var reader = new FileReader();
             reader.onload = function (ev) {
               state.settings.logoUrl = String(ev.target.result || "");
+              if (hasFirestore()) {
+                window.RocketFirestore.saveSettings(state.settings).catch(function (err) {
+                  console.error("Firestore saveSettings file logo:", err);
+                });
+              }
               saveState();
               renderApp();
             };
@@ -3008,6 +3354,11 @@
             state.settings.orgSubtitle.en = ((document.getElementById("set-sub-en") || {}).value || "").trim();
             var urlVal = ((document.getElementById("set-logo-url") || {}).value || "").trim();
             if (urlVal) state.settings.logoUrl = urlVal;
+            if (hasFirestore()) {
+              window.RocketFirestore.saveSettings(state.settings).catch(function (err) {
+                console.error("Firestore saveSettings branding:", err);
+              });
+            }
             saveState();
             renderApp();
             showAlert("Paramètres enregistrés", "Le logo et l'identité ont été mis à jour.");
@@ -3020,6 +3371,11 @@
             state.settings.logoUrl = "";
             state.settings.orgName = "Rocket School";
             state.settings.logoFallback = "RS";
+            if (hasFirestore()) {
+              window.RocketFirestore.saveSettings(state.settings).catch(function (err) {
+                console.error("Firestore saveSettings reset logo:", err);
+              });
+            }
             saveState();
             renderApp();
           });
@@ -3034,6 +3390,13 @@
               showCancel: true,
               onConfirm: function () {
                 state.quizzes = getDefaultOfficialQuizzes();
+                if (hasFirestore()) {
+                  state.quizzes.forEach(function (q) {
+                    window.RocketFirestore.saveQuiz(q).catch(function (err) {
+                      console.error("Firestore saveQuiz reset:", err);
+                    });
+                  });
+                }
                 saveState();
                 renderApp();
               }
@@ -3116,7 +3479,12 @@
       function init() {
         loadState();
         renderApp();
+        hydrateFromFirestore();
       }
+
+      window.addEventListener("rocket-firestore-ready", function () {
+        hydrateFromFirestore();
+      });
 
       if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init);
