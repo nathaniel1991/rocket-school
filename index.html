@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rocket School — Plateforme d'Évaluation &amp; Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --primary-border: #bfdbfe;
+
+      --purple: #7c3aed;
+      --purple-soft: #f5f3ff;
+      --purple-border: #ddd6fe;
+
+      --orange: #ea580c;
+      --orange-soft: #fff7ed;
+      --orange-border: #fed7aa;
+
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --ok-border: #bbf7d0;
+
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+
+      --bad: #b91c1c;
+      --bad-soft: #fef2f2;
+      --bad-border: #fecaca;
+
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 18px 16px 56px;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 55%, #ea580c 100%);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .brand-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-subtle);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--surface-2);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--text);
+      color: #ffffff;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot.admin { background: var(--orange); }
+    .dot.co { background: var(--purple); }
+    .dot.agent { background: var(--primary); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-2);
+      border-color: #94a3b8;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-purple {
+      background: var(--purple);
+      color: #ffffff;
+      border-color: var(--purple);
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      color: #ffffff;
+      border-color: var(--ok);
+    }
+
+    .btn-danger-soft {
+      background: var(--bad-soft);
+      color: var(--bad);
+      border-color: var(--bad-border);
+    }
+
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .auth-wrap {
+      min-height: 68vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    .field textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .pw-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pw-row input { flex: 1; }
+
+    .strength-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    /* Badges & Callouts */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+
+    .badge-primary { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-border); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); border-color: var(--purple-border); }
+    .badge-orange { background: var(--orange-soft); color: var(--orange); border-color: var(--orange-border); }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn-border); }
+    .badge-bad { background: var(--bad-soft); color: var(--bad); border-color: var(--bad-border); }
+    .badge-neutral { background: var(--surface-2); color: var(--text-muted); border-color: var(--border); }
+
+    .callout {
+      padding: 13px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+
+    .callout-ok { background: var(--ok-soft); border-color: var(--ok-border); color: #14532d; }
+    .callout-warn { background: var(--warn-soft); border-color: var(--warn-border); color: #78350f; }
+    .callout-bad { background: var(--bad-soft); border-color: var(--bad-border); color: #7f1d1d; }
+    .callout-primary { background: var(--primary-soft); border-color: var(--primary-border); color: #1e3a8a; }
+
+    /* KPIs & Tabs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+    }
+
+    .kpi-val {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--text);
+      color: #ffffff;
+      border-color: var(--text);
+    }
+
+    /* Quiz Cards & Runner */
+    .quiz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .quiz-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .quiz-card.purple { border-top-color: var(--purple); }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.2s ease;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .option-item:hover {
+      border-color: #94a3b8;
+      background: var(--surface);
+    }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .option-item input { margin-top: 3px; }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-2);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .actions-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* Stepper for forgot password */
+    .stepper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .step-pill {
+      flex: 1;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-subtle);
+    }
+
+    .step-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .step-pill.done {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    /* Centered Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.54);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 500px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .modal-text {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--text-muted);
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo-box" id="brand-logo-box">RS</div>
+        <div>
+          <h1 class="brand-title" id="brand-title">Rocket School</h1>
+          <p class="brand-sub" id="brand-sub">Plateforme d'évaluation &amp; quiz interactifs</p>
+        </div>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </header>
+
+    <main id="app-main"></main>
+  </div>
+
+  <!-- Modale centrée personnalisée -->
+  <div class="modal-backdrop" id="center-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h3 class="modal-title" id="center-modal-title">Confirmation</h3>
+      <p class="modal-text" id="center-modal-text"></p>
+      <div class="modal-actions" id="center-modal-actions"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEY = "rs_quiz_platform_v4_clean_init";
+      var recoveryTimerInterval = null;
+      var runnerTimerInterval = null;
+
+      /* ==================== DICTIONNAIRE BILINGUE FR / EN ==================== */
+      var I18N = {
+        fr: {
+          roleAdmin: "Administrateur",
+          roleCo: "CO / Formateur",
+          roleAgent: "Agent",
+          logout: "Déconnexion",
+          myAccount: "Mon compte",
+          navDashboard: "Tableau de bord",
+          navQuizzes: "Quiz & Évaluations",
+          navResults: "Résultats",
+          navUsers: "Comptes & Rôles",
+          navSettings: "Paramètres",
+          navMySpace: "Mon espace",
+          setupBadge: "Configuration initiale — Création du compte Administrateur",
+          setupTitle: "Créer le compte Administrateur principal",
+          setupDesc: "Aucun compte administrateur n'est encore enregistré. Créez le premier compte Administrateur pour configurer la plateforme et ajouter vos CO / Formateurs et Agents.",
+          fullName: "Nom complet *",
+          emailLabel: "Adresse e-mail professionnelle *",
+          teamLabel: "Équipe / Service *",
+          defaultAdminTeam: "Direction & Administration",
+          passwordLabel: "Mot de passe *",
+          confirmPasswordLabel: "Confirmer le mot de passe *",
+          createAdminBtn: "Créer le compte Administrateur et accéder",
+          show: "Afficher",
+          hide: "Masquer",
+          pwStrengthWeak: "Faible (min. 6 caractères)",
+          pwStrengthMedium: "Moyen",
+          pwStrengthStrong: "Robuste",
+          loginBadge: "Authentification",
+          loginTitle: "Connexion à la plateforme",
+          loginDesc: "Saisissez votre adresse e-mail et votre mot de passe personnel.",
+          loginBtn: "Se connecter",
+          forgotLink: "Mot de passe oublié ?",
+          backToLogin: "Retour à la connexion",
+          forgotTitle: "Récupération de mot de passe",
+          step1: "1. Identification",
+          step2: "2. Vérification",
+          step3: "3. Nouveau mot de passe",
+          verifyEmailBtn: "Vérifier le compte",
+          codeMethodLabel: "Code temporaire à 6 chiffres (valable 10 min)",
+          teamMethodLabel: "Vérification par équipe / service",
+          resendCodeBtn: "Renvoyer un code",
+          verifySecurityBtn: "Valider la vérification",
+          saveNewPwBtn: "Enregistrer le nouveau mot de passe",
+          officialQuizzesTitle: "Quiz officiels — Formation Admission",
+          startQuiz: "Démarrer le quiz",
+          retakeQuiz: "Repasser le quiz",
+          editQuiz: "Modifier",
+          deleteQuiz: "Supprimer",
+          createQuiz: "+ Nouveau quiz",
+          questionsCount: "questions",
+          passThreshold: "Seuil de réussite",
+          durationMin: "min",
+          prevQ: "Précédent",
+          nextQ: "Suivant",
+          reviewAnswers: "Synthèse avant validation",
+          submitQuiz: "Valider définitivement",
+          cancelQuiz: "Quitter le quiz",
+          scoreObtained: "Score obtenu",
+          actionPlanTitle: "Plan d'action automatique déclenché (Score < 85 %)",
+          actionPlanDesc: "Un accompagnement ciblé avec votre CO / Formateur est recommandé sur les notions à consolider ci-dessous.",
+          validatedBadge: "Validé (>= 85 %)",
+          actionBadge: "Plan d'action (< 85 %)",
+          exportCsv: "Exporter CSV",
+          addObservation: "Ajouter une observation",
+          saveBtn: "Enregistrer",
+          cancelBtn: "Annuler",
+          confirmBtn: "Confirmer",
+          settingsTitle: "Paramètres généraux, Logo & Langue",
+          langSectionTitle: "Langue de l'interface et des quiz",
+          logoSectionTitle: "Personnalisation du logo et de l'identité",
+          resetSectionTitle: "Réinitialisation des données",
+          resetQuizzesOnlyBtn: "Réinitialiser uniquement les 2 quiz officiels par défaut",
+          resetAllAppBtn: "Réinitialisation complète (effacer comptes et revenir à la création Admin)"
+        },
+        en: {
+          roleAdmin: "Administrator",
+          roleCo: "CO / Trainer",
+          roleAgent: "Agent",
+          logout: "Log out",
+          myAccount: "My account",
+          navDashboard: "Dashboard",
+          navQuizzes: "Quizzes & Tests",
+          navResults: "Results",
+          navUsers: "Accounts & Roles",
+          navSettings: "Settings",
+          navMySpace: "My space",
+          setupBadge: "Initial Setup — Create Administrator Account",
+          setupTitle: "Create Primary Administrator Account",
+          setupDesc: "No administrator account exists yet. Create the first Administrator account to configure the platform and add CO / Trainers and Agents.",
+          fullName: "Full name *",
+          emailLabel: "Work email address *",
+          teamLabel: "Team / Department *",
+          defaultAdminTeam: "Management & Administration",
+          passwordLabel: "Password *",
+          confirmPasswordLabel: "Confirm password *",
+          createAdminBtn: "Create Administrator Account & Enter",
+          show: "Show",
+          hide: "Hide",
+          pwStrengthWeak: "Weak (min. 6 characters)",
+          pwStrengthMedium: "Medium",
+          pwStrengthStrong: "Strong",
+          loginBadge: "Authentication",
+          loginTitle: "Sign in to the platform",
+          loginDesc: "Enter your email address and personal password.",
+          loginBtn: "Sign in",
+          forgotLink: "Forgot password?",
+          backToLogin: "Back to sign in",
+          forgotTitle: "Password Recovery",
+          step1: "1. Identification",
+          step2: "2. Verification",
+          step3: "3. New password",
+          verifyEmailBtn: "Verify account",
+          codeMethodLabel: "6-digit temporary code (valid 10 min)",
+          teamMethodLabel: "Verify via team / department",
+          resendCodeBtn: "Resend code",
+          verifySecurityBtn: "Confirm verification",
+          saveNewPwBtn: "Save new password",
+          officialQuizzesTitle: "Official Quizzes — Admission Training",
+          startQuiz: "Start quiz",
+          retakeQuiz: "Retake quiz",
+          editQuiz: "Edit",
+          deleteQuiz: "Delete",
+          createQuiz: "+ New quiz",
+          questionsCount: "questions",
+          passThreshold: "Pass threshold",
+          durationMin: "min",
+          prevQ: "Previous",
+          nextQ: "Next",
+          reviewAnswers: "Review before submitting",
+          submitQuiz: "Submit final answers",
+          cancelQuiz: "Exit quiz",
+          scoreObtained: "Score obtained",
+          actionPlanTitle: "Automatic Action Plan Triggered (Score < 85%)",
+          actionPlanDesc: "Targeted coaching with your CO / Trainer is recommended on the areas below.",
+          validatedBadge: "Validated (>= 85%)",
+          actionBadge: "Action plan (< 85%)",
+          exportCsv: "Export CSV",
+          addObservation: "Add observation",
+          saveBtn: "Save",
+          cancelBtn: "Cancel",
+          confirmBtn: "Confirm",
+          settingsTitle: "General Settings, Logo & Language",
+          langSectionTitle: "Interface & Quiz Language",
+          logoSectionTitle: "Logo & Organization Branding",
+          resetSectionTitle: "Data Reset",
+          resetQuizzesOnlyBtn: "Reset only the 2 default official quizzes",
+          resetAllAppBtn: "Full application reset (delete accounts & return to Admin setup)"
+        }
+      };
+
+      function t(key) {
+        var lang = (state && state.settings && state.settings.language) || "fr";
+        var dict = I18N[lang] || I18N.fr;
+        return dict[key] || I18N.fr[key] || key;
+      }
+
+      /* ==================== LES 2 QUIZ OFFICIELS (FORMATION ADMISSION) ==================== */
+      function getDefaultOfficialQuizzes() {
+        return [
+          {
+            id: "quiz-1-rs-financements",
+            color: "primary",
+            durationMinutes: 10,
+            passScore: 85,
+            title: {
+              fr: "Quiz 1 : Rocket School et financements",
+              en: "Quiz 1: Rocket School & Funding"
+            },
+            category: {
+              fr: "Demi-journée 1 • Identité, parcours et financements",
+              en: "Half-day 1 • Identity, Track & Funding"
+            },
+            description: {
+              fr: "Évaluation officielle de 7 questions sur la présentation de Rocket School, les campus, les 15 mois, le rythme d'alternance, la POEI et les contrats.",
+              en: "Official 7-question assessment covering Rocket School presentation, campuses, 15-month track, work-study rhythm, POEI and contracts."
+            },
+            questions: [
+              {
+                id: "q1-1",
+                type: "text",
+                prompt: {
+                  fr: "1. Présentez Rocket School en trois phrases (création, domaine, pédagogie).",
+                  en: "1. Present Rocket School in three sentences (founding, field, pedagogy)."
+                },
+                options: { fr: [], en: [] },
+                correctIndices: [],
+                keywords: {
+                  fr: ["2018", "numérique", "pratique", "emploi"],
+                  en: ["2018", "digital", "practice", "employment"]
+                },
+                minKeywords: 2,
+                explanation: {
+                  fr: "Corrigé officiel : Organisme créé en 2018, métiers du numérique, pédagogie par la pratique en vue de l'emploi.",
+                  en: "Official answer: Organization founded in 2018, digital professions, hands-on pedagogy geared toward employment."
+                }
+              },
+              {
+                id: "q1-2",
+                type: "single",
+                prompt: {
+                  fr: "2. Combien de campus compte Rocket School ?",
+                  en: "2. How many campuses does Rocket School have?"
+                },
+                options: {
+                  fr: ["6 campus", "10 campus", "14 campus", "4 campus"],
+                  en: ["6 campuses", "10 campuses", "14 campuses", "4 campuses"]
+                },
+                correctIndices: [1],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : 10 campus.",
+                  en: "Official answer: 10 campuses."
+                }
+              },
+              {
+                id: "q1-3",
+                type: "multiple",
+                prompt: {
+                  fr: "3. Quelles sont les trois étapes des 15 mois ? (Sélectionnez les 3 bonnes réponses)",
+                  en: "3. What are the three stages of the 15-month program? (Select all 3)"
+                },
+                options: {
+                  fr: [
+                    "Bootcamp 3 mois",
+                    "Alternance 12 mois",
+                    "Titre niveau 6",
+                    "Stage d'observation 6 mois"
+                  ],
+                  en: [
+                    "3-month Bootcamp",
+                    "12-month Work-study",
+                    "Level 6 qualification",
+                    "6-month observation internship"
+                  ]
+                },
+                correctIndices: [0, 1, 2],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Bootcamp 3 mois, alternance 12 mois, titre niveau 6.",
+                  en: "Official answer: 3-month Bootcamp, 12-month work-study, Level 6 degree."
+                }
+              },
+              {
+                id: "q1-4",
+                type: "single",
+                prompt: {
+                  fr: "4. Quel est le rythme de l'alternance ?",
+                  en: "4. What is the work-study schedule?"
+                },
+                options: {
+                  fr: [
+                    "3 semaines en entreprise, 1 semaine en formation",
+                    "1 semaine en entreprise, 3 semaines en formation",
+                    "2 jours en entreprise, 3 jours en formation",
+                    "100 % en entreprise sans semaine de cours"
+                  ],
+                  en: [
+                    "3 weeks in company, 1 week in training",
+                    "1 week in company, 3 weeks in training",
+                    "2 days in company, 3 days in training",
+                    "100% in company with no classes"
+                  ]
+                },
+                correctIndices: [0],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : 3 semaines en entreprise, 1 en formation.",
+                  en: "Official answer: 3 weeks in company, 1 week in training."
+                }
+              },
+              {
+                id: "q1-5",
+                type: "text",
+                prompt: {
+                  fr: "5. Que veut dire POEI et qui la finance ?",
+                  en: "5. What does POEI stand for and who funds it?"
+                },
+                options: { fr: [], en: [] },
+                correctIndices: [],
+                keywords: {
+                  fr: ["préparation", "opérationnelle", "emploi", "france travail", "opco"],
+                  en: ["operational", "preparation", "employment", "france travail", "opco"]
+                },
+                minKeywords: 2,
+                explanation: {
+                  fr: "Corrigé officiel : Préparation Opérationnelle à l'Emploi Individuelle ; France Travail, avec cofinancement possible de l'OPCO.",
+                  en: "Official answer: Individual Operational Preparation for Employment; funded by France Travail, with possible OPCO co-funding."
+                }
+              },
+              {
+                id: "q1-6",
+                type: "single",
+                prompt: {
+                  fr: "6. Le candidat est-il salarié pendant le bootcamp ?",
+                  en: "6. Is the candidate a salaried employee during the bootcamp?"
+                },
+                options: {
+                  fr: [
+                    "Non, stagiaire de la formation professionnelle, indemnisé selon sa situation",
+                    "Oui, salarié en CDI dès le premier jour du bootcamp",
+                    "Oui, en contrat d'apprentissage dès l'entrée en bootcamp",
+                    "Non, il n'a aucun statut légal pendant les 3 mois"
+                  ],
+                  en: [
+                    "No, vocational training trainee, compensated according to their situation",
+                    "Yes, full-time employee from day one of the bootcamp",
+                    "Yes, under an apprenticeship contract from day one",
+                    "No, they hold no legal status during the 3 months"
+                  ]
+                },
+                correctIndices: [0],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Non, stagiaire de la formation professionnelle, indemnisé selon sa situation.",
+                  en: "Official answer: No, vocational training trainee, compensated according to their situation."
+                }
+              },
+              {
+                id: "q1-7",
+                type: "multiple",
+                prompt: {
+                  fr: "7. Quels sont les deux contrats d'alternance ? (Sélectionnez les 2 bonnes réponses)",
+                  en: "7. What are the two work-study contracts? (Select both)"
+                },
+                options: {
+                  fr: [
+                    "Apprentissage",
+                    "Professionnalisation",
+                    "Contrat unique d'insertion",
+                    "Intérim étudiant"
+                  ],
+                  en: [
+                    "Apprenticeship",
+                    "Professionalization",
+                    "Single integration contract",
+                    "Student temp contract"
+                  ]
+                },
+                correctIndices: [0, 1],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Apprentissage et professionnalisation.",
+                  en: "Official answer: Apprenticeship and professionalization."
+                }
+              }
+            ]
+          },
+          {
+            id: "quiz-2-parcours-pratique",
+            color: "purple",
+            durationMinutes: 12,
+            passScore: 85,
+            title: {
+              fr: "Quiz final : Parcours candidat et pratique",
+              en: "Final Quiz: Candidate Journey & Practice"
+            },
+            category: {
+              fr: "Demi-journée 2 • Admission, qualification, diplôme et règles",
+              en: "Half-day 2 • Admission, Qualification, Diploma & Rules"
+            },
+            description: {
+              fr: "Évaluation finale de 7 questions sur la décision d'admission, les sources et HubSpot, les 5 critères, la POEI, l'âge, le RNCP 38666 et les promesses interdites.",
+              en: "Final 7-question assessment on admission decisions, lead sources & HubSpot, the 5 criteria, POEI allowance, age limit, RNCP 38666 and forbidden promises."
+            },
+            questions: [
+              {
+                id: "q2-1",
+                type: "single",
+                prompt: {
+                  fr: "1. Qui décide de l'admission après votre appel ?",
+                  en: "1. Who decides on admission after your call?"
+                },
+                options: {
+                  fr: [
+                    "Le matcheur, qui a un droit de veto",
+                    "L'agent dès la fin de l'appel téléphonique",
+                    "Le candidat via un test automatisé",
+                    "France Travail directement"
+                  ],
+                  en: [
+                    "The matcher, who holds a right of veto",
+                    "The agent right after the phone call",
+                    "The candidate via an automated form",
+                    "France Travail directly"
+                  ]
+                },
+                correctIndices: [0],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Le matcheur, qui a un droit de veto.",
+                  en: "Official answer: The matcher, who holds a right of veto."
+                }
+              },
+              {
+                id: "q2-2",
+                type: "text",
+                prompt: {
+                  fr: "2. D'où viennent les candidats, et où finissent-ils tous ?",
+                  en: "2. Where do candidates come from, and where do they all end up?"
+                },
+                options: { fr: [], en: [] },
+                correctIndices: [],
+                keywords: {
+                  fr: ["indeed", "france travail", "hubspot"],
+                  en: ["indeed", "france travail", "hubspot"]
+                },
+                minKeywords: 2,
+                explanation: {
+                  fr: "Corrigé officiel : D'Indeed et de France Travail (sources principales), du référencement naturel, du référencement payant (Google Ads) et de partenariats ; tous finissent dans HubSpot.",
+                  en: "Official answer: From Indeed and France Travail (main sources), organic SEO, paid search (Google Ads) and partnerships; all end up in HubSpot."
+                }
+              },
+              {
+                id: "q2-3",
+                type: "multiple",
+                prompt: {
+                  fr: "3. Quels sont les cinq critères pour comprendre et connaître le candidat ? (Sélectionnez les 5 critères)",
+                  en: "3. What are the five criteria to understand and qualify the candidate? (Select all 5)"
+                },
+                options: {
+                  fr: [
+                    "Motivation",
+                    "Adéquation",
+                    "Timing",
+                    "Contraintes",
+                    "Employabilité",
+                    "Patrimoine financier"
+                  ],
+                  en: [
+                    "Motivation",
+                    "Fit / Adequacy",
+                    "Timing",
+                    "Constraints",
+                    "Employability",
+                    "Personal wealth"
+                  ]
+                },
+                correctIndices: [0, 1, 2, 3, 4],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Motivation, Adéquation, Timing, Contraintes, Employabilité.",
+                  en: "Official answer: Motivation, Fit, Timing, Constraints, Employability."
+                }
+              },
+              {
+                id: "q2-4",
+                type: "single",
+                prompt: {
+                  fr: "4. Que perçoit une personne indemnisée pendant la POEI ?",
+                  en: "4. What does an eligible jobseeker receive during the POEI?"
+                },
+                options: {
+                  fr: [
+                    "Le maintien de son allocation chômage (AREF) s'il est indemnisé, sinon éventuellement la RFFT selon sa situation",
+                    "Un salaire d'alternant versé par l'entreprise d'accueil",
+                    "Une prime fixe de 2 000 € versée par Rocket School",
+                    "Aucune rémunération ni allocation"
+                  ],
+                  en: [
+                    "Continuation of unemployment benefits (AREF) if eligible, or potentially RFFT depending on their situation",
+                    "A work-study salary paid by the host company",
+                    "A fixed €2,000 bonus paid by Rocket School",
+                    "No allowance or compensation at all"
+                  ]
+                },
+                correctIndices: [0],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Le maintien de son allocation chômage (AREF) s'il est indemnisé, sinon éventuellement la RFFT selon sa situation.",
+                  en: "Official answer: Continuation of unemployment benefits (AREF) if eligible, or potentially RFFT depending on their situation."
+                }
+              },
+              {
+                id: "q2-5",
+                type: "single",
+                prompt: {
+                  fr: "5. Jusqu'à quel âge en apprentissage, hors exceptions ?",
+                  en: "5. Up to what age is apprenticeship available, excluding exceptions?"
+                },
+                options: {
+                  fr: ["29 ans inclus", "25 ans inclus", "30 ans révolus", "35 ans inclus"],
+                  en: ["Up to 29 inclusive", "Up to 25 inclusive", "30 completed", "Up to 35 inclusive"]
+                },
+                correctIndices: [0],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : 29 ans inclus.",
+                  en: "Official answer: Up to 29 years old inclusive."
+                }
+              },
+              {
+                id: "q2-6",
+                type: "single",
+                prompt: {
+                  fr: "6. Quel diplôme prépare le programme, et à quel niveau ?",
+                  en: "6. What diploma does the program prepare for, and at what level?"
+                },
+                options: {
+                  fr: [
+                    "Responsable d'établissement marchand, RNCP 38666, niveau 6 (Bac+3)",
+                    "Master commerce international, RNCP 39000, niveau 7 (Bac+5)",
+                    "BTS négociation digitale, RNCP 34030, niveau 5 (Bac+2)",
+                    "Titre assistant commercial, RNCP 35001, niveau 4 (Bac)"
+                  ],
+                  en: [
+                    "Retail Establishment Manager, RNCP 38666, Level 6 (Bachelor / Bac+3)",
+                    "Master in International Business, Level 7 (Bac+5)",
+                    "BTS Digital Negotiation, Level 5 (Bac+2)",
+                    "Commercial Assistant Title, Level 4"
+                  ]
+                },
+                correctIndices: [0],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Responsable d'établissement marchand, RNCP 38666, niveau 6 (Bac+3).",
+                  en: "Official answer: Responsable d'établissement marchand, RNCP 38666, Level 6 (Bac+3)."
+                }
+              },
+              {
+                id: "q2-7",
+                type: "multiple",
+                prompt: {
+                  fr: "7. Citez deux choses qu'on ne promet jamais. (Sélectionnez les propositions interdites)",
+                  en: "7. Name two things we never promise. (Select the forbidden promises)"
+                },
+                options: {
+                  fr: [
+                    "Une alternance garantie",
+                    "Une admission avant l'avis du matcheur",
+                    "Un montant d'indemnisation ou un salaire",
+                    "Un accompagnement vers les entreprises partenaires"
+                  ],
+                  en: [
+                    "A guaranteed work-study placement",
+                    "Admission before the matcher's decision",
+                    "A specific allowance amount or salary",
+                    "Support in connecting with partner companies"
+                  ]
+                },
+                correctIndices: [0, 1, 2],
+                keywords: { fr: [], en: [] },
+                minKeywords: 0,
+                explanation: {
+                  fr: "Corrigé officiel : Une alternance garantie, une admission avant l'avis du matcheur, un montant d'indemnisation, un salaire, une date non confirmée.",
+                  en: "Official answer: A guaranteed work-study contract, admission before the matcher's review, an allowance amount, a salary, or an unconfirmed date."
+                }
+              }
+            ]
+          }
+        ];
+      }
+
+      /* ==================== ÉTAT INITIAL VIERGE (ZÉRO COMPTE DÉMO) ==================== */
+      function createCleanInitialState() {
+        return {
+          settings: {
+            language: "fr",
+            orgName: "Rocket School",
+            orgSubtitle: {
+              fr: "Plateforme d'évaluation & quiz interactifs — Formation Admission",
+              en: "Interactive Assessment & Quiz Platform — Admission Training"
+            },
+            logoUrl: "",
+            logoFallback: "RS"
+          },
+          users: [],
+          quizzes: getDefaultOfficialQuizzes(),
+          results: [],
+          session: {
+            currentUserId: null,
+            activeTab: "dashboard",
+            authMode: "login",
+            recovery: {
+              step: 1,
+              email: "",
+              method: "code",
+              code: "",
+              expiresAt: 0,
+              verified: false
+            },
+            runner: null,
+            editingQuizId: null,
+            editingUserId: null,
+            selectedResultId: null,
+            filterQuizId: "all",
+            filterSearch: ""
+          }
+        };
+      }
+
+      var state = createCleanInitialState();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_e) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function loadState() {
+        var fresh = createCleanInitialState();
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state = Object.assign({}, fresh, parsed, {
+                settings: Object.assign({}, fresh.settings, parsed.settings || {}),
+                users: Array.isArray(parsed.users) ? parsed.users : [],
+                quizzes: Array.isArray(parsed.quizzes) && parsed.quizzes.length > 0 ? parsed.quizzes : fresh.quizzes,
+                results: Array.isArray(parsed.results) ? parsed.results : [],
+                session: Object.assign({}, fresh.session, parsed.session || {})
+              });
+              return;
+            }
+          }
+        } catch (_e) {
+          // Fallback to fresh clean state
+        }
+        state = fresh;
+        saveState();
+      }
+
+      /* ==================== OUTILS GÉNÉRAUX ==================== */
+      function esc(val) {
+        return String(val === undefined || val === null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function loc(obj) {
+        if (!obj) return "";
+        if (typeof obj === "string") return obj;
+        var lang = state.settings.language || "fr";
+        return obj[lang] || obj.fr || obj.en || "";
+      }
+
+      function normEmail(email) {
+        return String(email || "").trim().toLowerCase();
+      }
+
+      function isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      }
+
+      function hasAdminAccount() {
+        return (state.users || []).some(function (u) {
+          return u && u.role === "admin";
+        });
+      }
+
+      function getCurrentUser() {
+        if (!state.session.currentUserId) return null;
+        return (state.users || []).find(function (u) {
+          return u.id === state.session.currentUserId;
+        }) || null;
+      }
+
+      function getRoleLabel(role) {
+        if (role === "admin") return t("roleAdmin");
+        if (role === "co") return t("roleCo");
+        return t("roleAgent");
+      }
+
+      function evaluatePasswordStrength(pw) {
+        var s = String(pw || "");
+        var score = 0;
+        if (s.length >= 6) score += 1;
+        if (s.length >= 10) score += 1;
+        if (/[A-Z]/.test(s) && /[a-z]/.test(s)) score += 1;
+        if (/[0-9]/.test(s) || /[^A-Za-z0-9]/.test(s)) score += 1;
+        if (score <= 1) return { pct: 30, color: "#dc2626", label: t("pwStrengthWeak") };
+        if (score <= 2) return { pct: 65, color: "#d97706", label: t("pwStrengthMedium") };
+        return { pct: 100, color: "#15803d", label: t("pwStrengthStrong") };
+      }
+
+      function openModal(opts) {
+        var backdrop = document.getElementById("center-modal-backdrop");
+        var titleEl = document.getElementById("center-modal-title");
+        var textEl = document.getElementById("center-modal-text");
+        var actionsEl = document.getElementById("center-modal-actions");
+        if (!backdrop || !titleEl || !textEl || !actionsEl) return;
+
+        titleEl.textContent = opts.title || "Information";
+        textEl.textContent = opts.text || "";
+        actionsEl.innerHTML = "";
+
+        var close = function () {
+          backdrop.classList.remove("open");
+        };
+
+        if (opts.showCancel) {
+          var cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn btn-sm";
+          cancelBtn.textContent = opts.cancelLabel || t("cancelBtn");
+          cancelBtn.addEventListener("click", close);
+          actionsEl.appendChild(cancelBtn);
+        }
+
+        var okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "btn btn-sm " + (opts.danger ? "btn-danger-soft" : "btn-primary");
+        okBtn.textContent = opts.confirmLabel || t("confirmBtn");
+        okBtn.addEventListener("click", function () {
+          close();
+          if (typeof opts.onConfirm === "function") opts.onConfirm();
+        });
+        actionsEl.appendChild(okBtn);
+
+        backdrop.classList.add("open");
+      }
+
+      function showAlert(title, text) {
+        openModal({ title: title, text: text, confirmLabel: "OK", showCancel: false });
+      }
+
+      function formatPct(val) {
+        if (val === null || val === undefined || Number.isNaN(Number(val))) return "—";
+        var n = Math.round(Number(val) * 10) / 10;
+        return String(n).replace(".", ",") + " %";
+      }
+
+      /* ==================== RENDU EN-TÊTE & LOGO ==================== */
+      function renderTopbar() {
+        var logoBox = document.getElementById("brand-logo-box");
+        var titleEl = document.getElementById("brand-title");
+        var subEl = document.getElementById("brand-sub");
+        var actionsEl = document.getElementById("topbar-actions");
+        if (!logoBox || !titleEl || !subEl || !actionsEl) return;
+
+        titleEl.textContent = state.settings.orgName || "Rocket School";
+        subEl.textContent = loc(state.settings.orgSubtitle);
+
+        var fallbackText = esc(state.settings.logoFallback || "RS");
+        if (state.settings.logoUrl) {
+          logoBox.innerHTML = '<img src="' + esc(state.settings.logoUrl) + '" alt="Logo" onerror="this.style.display=\'none\'; this.parentNode.textContent=\'' + fallbackText + '\';" />';
+        } else {
+          logoBox.textContent = state.settings.logoFallback || "RS";
+        }
+
+        var lang = state.settings.language || "fr";
+        var user = getCurrentUser();
+
+        var html =
+          '<div class="lang-switch" title="Langue / Language">' +
+          '<button type="button" class="lang-btn ' + (lang === "fr" ? "active" : "") + '" data-set-lang="fr">FR</button>' +
+          '<button type="button" class="lang-btn ' + (lang === "en" ? "active" : "") + '" data-set-lang="en">EN</button>' +
+          "</div>";
+
+        if (user) {
+          html +=
+            '<span class="session-pill">' +
+            '<span class="dot ' + esc(user.role) + '"></span>' +
+            "<span>" + esc(getRoleLabel(user.role)) + "</span>" +
+            "<span>• " + esc(user.name) + "</span>" +
+            "</span>" +
+            '<button type="button" class="btn btn-sm" id="btn-open-account-modal">' + esc(t("myAccount")) + "</button>" +
+            '<button type="button" class="btn btn-sm btn-danger-soft" id="btn-logout">' + esc(t("logout")) + "</button>";
+        }
+
+        actionsEl.innerHTML = html;
+      }
+
+      /* ==================== ÉCRAN 1 : CRÉATION DU PREMIER COMPTE ADMIN ==================== */
+      function renderFirstAdminSetupView() {
+        var lang = state.settings.language || "fr";
+        return (
+          '<div class="auth-wrap">' +
+          '<div class="auth-card">' +
+          '<span class="badge badge-orange">' + esc(t("setupBadge")) + "</span>" +
+          '<h2 class="card-title" style="margin-top:10px;">' + esc(t("setupTitle")) + "</h2>" +
+          '<p class="card-desc">' + esc(t("setupDesc")) + "</p>" +
+          '<form id="first-admin-form" style="margin-top:16px;">' +
+          '<div class="field">' +
+          '<label for="setup-admin-name">' + esc(t("fullName")) + "</label>" +
+          '<input type="text" id="setup-admin-name" required placeholder="' + (lang === "fr" ? "Ex. Prénom Nom" : "e.g. Full Name") + '" />' +
+          "</div>" +
+          '<div class="field">' +
+          '<label for="setup-admin-email">' + esc(t("emailLabel")) + "</label>" +
+          '<input type="email" id="setup-admin-email" required placeholder="admin@entreprise.fr" />' +
+          "</div>" +
+          '<div class="field">' +
+          '<label for="setup-admin-team">' + esc(t("teamLabel")) + "</label>" +
+          '<input type="text" id="setup-admin-team" required value="' + esc(t("defaultAdminTeam")) + '" />' +
+          "</div>" +
+          '<div class="field">' +
+          '<label for="setup-admin-pw">' + esc(t("passwordLabel")) + "</label>" +
+          '<div class="pw-row">' +
+          '<input type="password" id="setup-admin-pw" required minlength="6" autocomplete="new-password" placeholder="••••••••" />' +
+          '<button type="button" class="btn btn-sm" data-toggle-pw="setup-admin-pw">' + esc(t("show")) + "</button>" +
+          "</div>" +
+          '<div class="strength-bar"><div class="strength-fill" id="setup-pw-strength-fill"></div></div>' +
+          '<span id="setup-pw-strength-label" style="font-size:11px; color:var(--text-subtle);">' + esc(t("pwStrengthWeak")) + "</span>" +
+          "</div>" +
+          '<div class="field">' +
+          '<label for="setup-admin-pw2">' + esc(t("confirmPasswordLabel")) + "</label>" +
+          '<div class="pw-row">' +
+          '<input type="password" id="setup-admin-pw2" required minlength="6" autocomplete="new-password" placeholder="••••••••" />' +
+          '<button type="button" class="btn btn-sm" data-toggle-pw="setup-admin-pw2">' + esc(t("show")) + "</button>" +
+          "</div>" +
+          "</div>" +
+          '<button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">' + esc(t("createAdminBtn")) + "</button>" +
+          "</form>" +
+          "</div>" +
+          "</div>"
+        );
+      }
+
+      /* ==================== ÉCRAN 2 : CONNEXION & RÉCUPÉRATION MDP (SANS IDENTIFIANTS DÉMO) ==================== */
+      function renderLoginOrRecoveryView() {
+        var lang = state.settings.language || "fr";
+        var mode = state.session.authMode || "login";
+
+        if (mode === "recovery") {
+          var rec = state.session.recovery || { step: 1, email: "", method: "code", code: "", expiresAt: 0 };
+          var step = rec.step || 1;
+          var remainingSec = Math.max(0, Math.floor(((rec.expiresAt || 0) - Date.now()) / 1000));
+          var mins = String(Math.floor(remainingSec / 60)).padStart(2, "0");
+          var secs = String(remainingSec % 60).padStart(2, "0");
+
+          var stepBody = "";
+          if (step === 1) {
+            stepBody =
+              '<form id="rec-step1-form">' +
+              '<div class="field">' +
+              '<label for="rec-email">' + esc(t("emailLabel")) + "</label>" +
+              '<input type="email" id="rec-email" required value="' + esc(rec.email || "") + '" placeholder="utilisateur@domaine.fr" />' +
+              "</div>" +
+              '<button type="submit" class="btn btn-primary" style="width:100%;">' + esc(t("verifyEmailBtn")) + "</button>" +
+              "</form>";
+          } else if (step === 2) {
+            stepBody =
+              '<div class="callout callout-primary" style="font-size:12px;">' +
+              (lang === "fr"
+                ? "Compte identifié : <strong>" + esc(rec.email) + "</strong>. Code temporaire généré : <strong>" + esc(rec.code) + '</strong> (expire dans <span id="rec-countdown">' + mins + ":" + secs + "</span>)."
+                : "Account found: <strong>" + esc(rec.email) + "</strong>. Temporary code generated: <strong>" + esc(rec.code) + '</strong> (expires in <span id="rec-countdown">' + mins + ":" + secs + "</span>).") +
+              "</div>" +
+              '<form id="rec-step2-form">' +
+              '<div class="field">' +
+              '<label for="rec-method">' + (lang === "fr" ? "Méthode de vérification" : "Verification method") + "</label>" +
+              '<select id="rec-method">' +
+              '<option value="code" ' + (rec.method === "code" ? "selected" : "") + ">" + esc(t("codeMethodLabel")) + "</option>" +
+              '<option value="team" ' + (rec.method === "team" ? "selected" : "") + ">" + esc(t("teamMethodLabel")) + "</option>" +
+              "</select>" +
+              "</div>" +
+              '<div class="field">' +
+              '<label for="rec-proof">' + (rec.method === "team" ? (lang === "fr" ? "Nom exact de votre équipe / service *" : "Exact team / department name *") : (lang === "fr" ? "Code à 6 chiffres *" : "6-digit verification code *")) + "</label>" +
+              '<input type="text" id="rec-proof" required placeholder="' + (rec.method === "team" ? "Ex. Admission" : "000000") + '" />' +
+              "</div>" +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="submit" class="btn btn-primary" style="flex:1;">' + esc(t("verifySecurityBtn")) + "</button>" +
+              '<button type="button" class="btn" id="btn-resend-rec-code">' + esc(t("resendCodeBtn")) + "</button>" +
+              "</div>" +
+              "</form>";
+          } else {
+            stepBody =
+              '<form id="rec-step3-form">' +
+              '<div class="field">' +
+              '<label for="rec-new-pw">' + esc(t("passwordLabel")) + "</label>" +
+              '<div class="pw-row">' +
+              '<input type="password" id="rec-new-pw" required minlength="6" autocomplete="new-password" />' +
+              '<button type="button" class="btn btn-sm" data-toggle-pw="rec-new-pw">' + esc(t("show")) + "</button>" +
+              "</div>" +
+              '<div class="strength-bar"><div class="strength-fill" id="rec-pw-strength-fill"></div></div>' +
+              '<span id="rec-pw-strength-label" style="font-size:11px; color:var(--text-subtle);">' + esc(t("pwStrengthWeak")) + "</span>" +
+              "</div>" +
+              '<div class="field">' +
+              '<label for="rec-new-pw2">' + esc(t("confirmPasswordLabel")) + "</label>" +
+              '<div class="pw-row">' +
+              '<input type="password" id="rec-new-pw2" required minlength="6" autocomplete="new-password" />' +
+              '<button type="button" class="btn btn-sm" data-toggle-pw="rec-new-pw2">' + esc(t("show")) + "</button>" +
+              "</div>" +
+              "</div>" +
+              '<button type="submit" class="btn btn-primary" style="width:100%;">' + esc(t("saveNewPwBtn")) + "</button>" +
+              "</form>";
+          }
+
+          return (
+            '<div class="auth-wrap">' +
+            '<div class="auth-card">' +
+            '<h2 class="card-title">' + esc(t("forgotTitle")) + "</h2>" +
+            '<div class="stepper" style="margin-top:12px;">' +
+            '<div class="step-pill ' + (step === 1 ? "active" : "done") + '">' + esc(t("step1")) + "</div>" +
+            '<div class="step-pill ' + (step === 2 ? "active" : step > 2 ? "done" : "") + '">' + esc(t("step2")) + "</div>" +
+            '<div class="step-pill ' + (step === 3 ? "active" : "") + '">' + esc(t("step3")) + "</div>" +
+            "</div>" +
+            stepBody +
+            '<div style="margin-top:14px;"><button type="button" class="link-btn" id="btn-back-login">' + esc(t("backToLogin")) + "</button></div>" +
+            "</div>" +
+            "</div>"
+          );
+        }
+
+        return (
+          '<div class="auth-wrap">' +
+          '<div class="auth-card">' +
+          '<span class="badge badge-primary">' + esc(t("loginBadge")) + "</span>" +
+          '<h2 class="card-title" style="margin-top:10px;">' + esc(t("loginTitle")) + "</h2>" +
+          '<p class="card-desc">' + esc(t("loginDesc")) + "</p>" +
+          '<form id="login-form" style="margin-top:16px;">' +
+          '<div class="field">' +
+          '<label for="login-email">' + esc(t("emailLabel")) + "</label>" +
+          '<input type="email" id="login-email" required autocomplete="username" value="' + esc((state.session.recovery && state.session.recovery.email) || "") + '" placeholder="utilisateur@domaine.fr" />' +
+          "</div>" +
+          '<div class="field">' +
+          '<label for="login-pw">' + esc(t("passwordLabel")) + "</label>" +
+          '<div class="pw-row">' +
+          '<input type="password" id="login-pw" required autocomplete="current-password" placeholder="••••••••" />' +
+          '<button type="button" class="btn btn-sm" data-toggle-pw="login-pw">' + esc(t("show")) + "</button>" +
+          "</div>" +
+          "</div>" +
+          '<button type="submit" class="btn btn-primary" style="width:100%; margin-top:4px;">' + esc(t("loginBtn")) + "</button>" +
+          "</form>" +
+          '<div style="margin-top:14px;">' +
+          '<button type="button" class="link-btn" id="btn-open-recovery">' + esc(t("forgotLink")) + "</button>" +
+          "</div>" +
+          "</div>" +
+          "</div>"
+        );
+      }
+
+      /* ==================== RENDU DES QUIZ & PASSATION INTERACTIVE ==================== */
+      function renderQuizCardsSection(user) {
+        var lang = state.settings.language || "fr";
+        var canManage = user && (user.role === "admin" || user.role === "co");
+
+        var cardsHtml = (state.quizzes || [])
+          .map(function (q) {
+            var qCount = (q.questions || []).length;
+            var userResults = (state.results || []).filter(function (r) {
+              return r.quizId === q.id && user && normEmail(r.agentEmail) === normEmail(user.email);
+            });
+            var lastRes = userResults.length > 0 ? userResults[userResults.length - 1] : null;
+            var badgeCls = q.color === "purple" ? "badge-purple" : "badge-primary";
+
+            return (
+              '<div class="quiz-card ' + (q.color === "purple" ? "purple" : "") + '">' +
+              "<div>" +
+              '<div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">' +
+              '<span class="badge ' + badgeCls + '">' + esc(loc(q.category)) + "</span>" +
+              (lastRes
+                ? '<span class="badge ' + (lastRes.score >= 85 ? "badge-ok" : "badge-warn") + '">' + formatPct(lastRes.score) + "</span>"
+                : "") +
+              "</div>" +
+              '<h3 style="margin:0 0 6px; font-size:16px;">' + esc(loc(q.title)) + "</h3>" +
+              '<p style="margin:0 0 12px; font-size:13px; color:var(--text-muted);">' + esc(loc(q.description)) + "</p>" +
+              '<div style="font-size:12px; color:var(--text-subtle);">' +
+              "<strong>" + qCount + "</strong> " + esc(t("questionsCount")) +
+              " • <strong>" + esc(q.durationMinutes || 10) + "</strong> " + esc(t("durationMin")) +
+              " • " + esc(t("passThreshold")) + " : <strong>" + esc(q.passScore || 85) + " %</strong>" +
+              "</div>" +
+              "</div>" +
+              '<div class="actions-inline">' +
+              '<button type="button" class="btn btn-primary btn-sm" data-launch-quiz="' + esc(q.id) + '">' + esc(lastRes ? t("retakeQuiz") : t("startQuiz")) + "</button>" +
+              (canManage
+                ? '<button type="button" class="btn btn-sm" data-edit-quiz="' + esc(q.id) + '">' + esc(t("editQuiz")) + "</button>" +
+                  '<button type="button" class="btn btn-sm btn-danger-soft" data-delete-quiz="' + esc(q.id) + '">' + esc(t("deleteQuiz")) + "</button>"
+                : "") +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        return (
+          '<div class="card">' +
+          '<div class="card-header">' +
+          "<div>" +
+          '<h2 class="card-title">' + esc(t("officialQuizzesTitle")) + "</h2>" +
+          '<p class="card-desc">' + (lang === "fr" ? "Sélectionnez un quiz pour démarrer l'évaluation interactive." : "Select a quiz to start the interactive assessment.") + "</p>" +
+          "</div>" +
+          (canManage
+            ? '<button type="button" class="btn btn-sm btn-primary" id="btn-create-new-quiz">' + esc(t("createQuiz")) + "</button>"
+            : "") +
+          "</div>" +
+          '<div class="quiz-grid">' + cardsHtml + "</div>" +
+          "</div>"
+        );
+      }
+
+      function renderQuizRunner(user) {
+        var run = state.session.runner;
+        var quiz = (state.quizzes || []).find(function (q) { return q.id === run.quizId; });
+        if (!quiz) {
+          state.session.runner = null;
+          return "";
+        }
+
+        var lang = state.settings.language || "fr";
+        var questions = quiz.questions || [];
+        var step = run.step || "questions";
+
+        if (step === "completed") {
+          var res = (state.results || []).find(function (r) { return r.id === run.completedResultId; });
+          if (!res) {
+            state.session.runner = null;
+            return "";
+          }
+          var needPlan = res.score < 85;
+          var detailsHtml = (res.details || [])
+            .map(function (d, i) {
+              return (
+                '<div class="callout ' + (d.isCorrect ? "callout-ok" : "callout-bad") + '">' +
+                '<div style="display:flex; justify-content:space-between; gap:8px;">' +
+                "<strong>Q" + (i + 1) + ". " + esc(d.prompt) + "</strong>" +
+                '<span class="badge ' + (d.isCorrect ? "badge-ok" : "badge-bad") + '">' + (d.isCorrect ? (lang === "fr" ? "Correct" : "Correct") : (lang === "fr" ? "À revoir" : "Review")) + "</span>" +
+                "</div>" +
+                '<p style="margin:6px 0 0; font-size:12px;">' + (lang === "fr" ? "Votre réponse : " : "Your answer: ") + "<strong>" + esc(d.userAnswerText || "—") + "</strong></p>" +
+                '<p style="margin:4px 0 0; font-size:12px;">' + esc(d.explanation) + "</p>" +
+                "</div>"
+              );
+            })
+            .join("");
+
+          return (
+            '<div class="card">' +
+            '<div class="card-header">' +
+            "<div>" +
+            '<span class="badge ' + (needPlan ? "badge-warn" : "badge-ok") + '">' + esc(needPlan ? t("actionBadge") : t("validatedBadge")) + "</span>" +
+            '<h2 class="card-title" style="margin-top:8px;">' + esc(loc(quiz.title)) + "</h2>" +
+            '<p class="card-desc">' + esc(res.agentName) + " • " + esc(res.team) + "</p>" +
+            "</div>" +
+            '<div style="text-align:right;"><div class="kpi-label">' + esc(t("scoreObtained")) + '</div><div class="kpi-val">' + formatPct(res.score) + "</div></div>" +
+            "</div>" +
+            (needPlan
+              ? '<div class="callout callout-warn"><strong>' + esc(t("actionPlanTitle")) + "</strong><br/>" + esc(t("actionPlanDesc")) + "</div>"
+              : "") +
+            detailsHtml +
+            '<button type="button" class="btn btn-primary" id="btn-close-runner">' + (lang === "fr" ? "Retour au tableau de bord" : "Back to dashboard") + "</button>" +
+            "</div>"
+          );
+        }
+
+        if (step === "review") {
+          var rows = questions
+            .map(function (q, idx) {
+              var ans = run.answers[q.id];
+              var ansText = "";
+              if (q.type === "text") {
+                ansText = String(ans || "").trim();
+              } else if (Array.isArray(ans) && ans.length > 0) {
+                var opts = loc(q.options) || [];
+                ansText = ans.map(function (i) { return opts[i] || ""; }).join(" ; ");
+              }
+              return (
+                "<tr>" +
+                "<td><strong>Q" + (idx + 1) + "</strong></td>" +
+                "<td>" + esc(loc(q.prompt)) + "</td>" +
+                "<td>" + (ansText ? esc(ansText) : '<span class="badge badge-warn">' + (lang === "fr" ? "Non répondu" : "Unanswered") + "</span>") + "</td>" +
+                '<td><button type="button" class="btn btn-sm" data-jump-idx="' + idx + '">' + esc(t("editQuiz")) + "</button></td>" +
+                "</tr>"
+              );
+            })
+            .join("");
+
+          return (
+            '<div class="card">' +
+            '<div class="card-header">' +
+            '<div><h2 class="card-title">' + esc(t("reviewAnswers")) + " — " + esc(loc(quiz.title)) + "</h2></div>" +
+            '<button type="button" class="btn btn-sm btn-danger-soft" id="btn-close-runner">' + esc(t("cancelQuiz")) + "</button>" +
+            "</div>" +
+            '<div class="table-wrap" style="margin-bottom:16px;"><table><thead><tr><th>#</th><th>Question</th><th>' + (lang === "fr" ? "Réponse" : "Answer") + "</th><th>Action</th></tr></thead><tbody>" +
+            rows +
+            "</tbody></table></div>" +
+            '<div style="display:flex; justify-content:space-between; gap:10px;">' +
+            '<button type="button" class="btn" id="btn-back-questions">' + esc(t("prevQ")) + "</button>" +
+            '<button type="button" class="btn btn-primary" id="btn-submit-quiz-final">' + esc(t("submitQuiz")) + "</button>" +
+            "</div>" +
+            "</div>"
+          );
+        }
+
+        var idx = Math.max(0, Math.min(run.currentIndex || 0, questions.length - 1));
+        var q = questions[idx];
+        var pct = Math.round(((idx + 1) / questions.length) * 100);
+        var remSec = Math.max(0, Math.floor(((run.endsAt || 0) - Date.now()) / 1000));
+        var rMin = String(Math.floor(remSec / 60)).padStart(2, "0");
+        var rSec = String(remSec % 60).padStart(2, "0");
+
+        var answerWidget = "";
+        if (q.type === "text") {
+          answerWidget =
+            '<div class="field" style="margin-top:14px;">' +
+            "<label>" + (lang === "fr" ? "Votre réponse rédigée :" : "Your written answer:") + "</label>" +
+            '<textarea id="runner-text-answer" placeholder="' + (lang === "fr" ? "Saisissez votre réponse..." : "Type your answer...") + '">' + esc(run.answers[q.id] || "") + "</textarea>" +
+            "</div>";
+        } else {
+          var opts = loc(q.options) || [];
+          var selectedArr = Array.isArray(run.answers[q.id]) ? run.answers[q.id] : [];
+          var inputType = q.type === "multiple" ? "checkbox" : "radio";
+          answerWidget =
+            '<div class="option-list" id="runner-choice-list">' +
+            opts
+              .map(function (optText, oIdx) {
+                var checked = selectedArr.indexOf(oIdx) !== -1;
+                return (
+                  '<label class="option-item ' + (checked ? "selected" : "") + '">' +
+                  '<input type="' + inputType + '" name="runner-opt" value="' + oIdx + '" ' + (checked ? "checked" : "") + " />" +
+                  "<span>" + esc(optText) + "</span>" +
+                  "</label>"
+                );
+              })
+              .join("") +
+            "</div>";
+        }
+
+        return (
+          '<div class="card">' +
+          '<div class="card-header">' +
+          "<div>" +
+          '<span class="badge badge-primary">' + esc(loc(quiz.title)) + " • " + (idx + 1) + "/" + questions.length + "</span>" +
+          '<h2 class="card-title" style="margin-top:8px;">' + esc(loc(q.prompt)) + "</h2>" +
+          '<p class="card-desc">' + (lang === "fr" ? "Candidat : " : "Candidate: ") + "<strong>" + esc(run.agentName) + "</strong> (" + esc(run.team) + ")</p>" +
+          "</div>" +
+          '<div class="actions-inline">' +
+          '<span class="badge badge-neutral" id="runner-timer-badge">⏱ ' + rMin + ":" + rSec + "</span>" +
+          '<button type="button" class="btn btn-sm btn-danger-soft" id="btn-close-runner">' + esc(t("cancelQuiz")) + "</button>" +
+          "</div>" +
+          "</div>" +
+          '<div class="progress-wrap"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+          answerWidget +
+          '<div style="display:flex; justify-content:space-between; gap:10px; margin-top:16px; padding-top:12px; border-top:1px solid var(--border);">' +
+          '<button type="button" class="btn" id="btn-runner-prev" ' + (idx === 0 ? "disabled" : "") + ">" + esc(t("prevQ")) + "</button>" +
+          (idx < questions.length - 1
+            ? '<button type="button" class="btn btn-primary" id="btn-runner-next">' + esc(t("nextQ")) + "</button>"
+            : '<button type="button" class="btn btn-primary" id="btn-runner-review">' + esc(t("reviewAnswers")) + "</button>") +
+          "</div>" +
+          "</div>"
+        );
+      }
+
+      /* ==================== ÉDITEUR DE QUIZ BILINGUE (ADMIN & CO) ==================== */
+      function renderQuizEditorModal() {
+        var qid = state.session.editingQuizId;
+        if (!qid) return "";
+        var lang = state.settings.language || "fr";
+        var quiz = (state.quizzes || []).find(function (q) { return q.id === qid; });
+        if (!quiz) return "";
+
+        var qItemsHtml = (quiz.questions || [])
+          .map(function (q, idx) {
+            return (
+              '<div class="card" style="background:var(--surface-2); padding:14px; margin-bottom:12px;">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+              "<strong>Question " + (idx + 1) + "</strong>" +
+              '<button type="button" class="btn btn-sm btn-danger-soft" data-del-edit-q="' + esc(q.id) + '">' + esc(t("deleteQuiz")) + "</button>" +
+              "</div>" +
+              '<div class="form-grid">' +
+              '<div class="field"><label>Type</label><select data-eq-type="' + esc(q.id) + '">' +
+              '<option value="single" ' + (q.type === "single" ? "selected" : "") + ">" + (lang === "fr" ? "Choix unique" : "Single choice") + "</option>" +
+              '<option value="multiple" ' + (q.type === "multiple" ? "selected" : "") + ">" + (lang === "fr" ? "Choix multiple" : "Multiple choice") + "</option>" +
+              '<option value="text" ' + (q.type === "text" ? "selected" : "") + ">" + (lang === "fr" ? "Texte libre" : "Free text") + "</option>" +
+              "</select></div>" +
+              '<div class="field"><label>' + (lang === "fr" ? "Index bonnes réponses (ex: 0 ou 0,1)" : "Correct indices (e.g. 0 or 0,1)") + '</label><input type="text" data-eq-corr="' + esc(q.id) + '" value="' + esc((q.correctIndices || []).join(",")) + '" /></div>' +
+              "</div>" +
+              '<div class="form-grid">' +
+              '<div class="field"><label>Énoncé (FR)</label><input type="text" data-eq-pfr="' + esc(q.id) + '" value="' + esc((q.prompt && q.prompt.fr) || "") + '" /></div>' +
+              '<div class="field"><label>Prompt (EN)</label><input type="text" data-eq-pen="' + esc(q.id) + '" value="' + esc((q.prompt && q.prompt.en) || "") + '" /></div>' +
+              "</div>" +
+              '<div class="form-grid">' +
+              '<div class="field"><label>Options FR (1 par ligne)</label><textarea data-eq-ofr="' + esc(q.id) + '">' + esc(((q.options && q.options.fr) || []).join("\n")) + "</textarea></div>" +
+              '<div class="field"><label>Options EN (1 per line)</label><textarea data-eq-oen="' + esc(q.id) + '">' + esc(((q.options && q.options.en) || []).join("\n")) + "</textarea></div>" +
+              "</div>" +
+              '<div class="form-grid">' +
+              '<div class="field"><label>Mots-clés texte libre FR (séparés par virgule)</label><input type="text" data-eq-kfr="' + esc(q.id) + '" value="' + esc(((q.keywords && q.keywords.fr) || []).join(", ")) + '" /></div>' +
+              '<div class="field"><label>Keywords free text EN (comma separated)</label><input type="text" data-eq-ken="' + esc(q.id) + '" value="' + esc(((q.keywords && q.keywords.en) || []).join(", ")) + '" /></div>' +
+              "</div>" +
+              '<div class="form-grid">' +
+              '<div class="field"><label>Explication / Corrigé (FR)</label><input type="text" data-eq-efr="' + esc(q.id) + '" value="' + esc((q.explanation && q.explanation.fr) || "") + '" /></div>' +
+              '<div class="field"><label>Explanation (EN)</label><input type="text" data-eq-een="' + esc(q.id) + '" value="' + esc((q.explanation && q.explanation.en) || "") + '" /></div>' +
+              "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        return (
+          '<div class="card" style="border:2px solid var(--primary);">' +
+          '<div class="card-header">' +
+          '<h2 class="card-title">' + (lang === "fr" ? "Éditeur bilingue du quiz" : "Bilingual Quiz Editor") + "</h2>" +
+          '<button type="button" class="btn btn-sm" id="btn-close-quiz-editor">' + esc(t("cancelBtn")) + "</button>" +
+          "</div>" +
+          '<form id="quiz-editor-form">' +
+          '<div class="form-grid">' +
+          '<div class="field"><label>Titre (FR)</label><input type="text" id="eq-title-fr" required value="' + esc((quiz.title && quiz.title.fr) || "") + '" /></div>' +
+          '<div class="field"><label>Title (EN)</label><input type="text" id="eq-title-en" required value="' + esc((quiz.title && quiz.title.en) || "") + '" /></div>' +
+          '<div class="field"><label>Catégorie (FR)</label><input type="text" id="eq-cat-fr" value="' + esc((quiz.category && quiz.category.fr) || "") + '" /></div>' +
+          '<div class="field"><label>Category (EN)</label><input type="text" id="eq-cat-en" value="' + esc((quiz.category && quiz.category.en) || "") + '" /></div>' +
+          '<div class="field"><label>' + (lang === "fr" ? "Durée (min)" : "Duration (min)") + '</label><input type="number" id="eq-dur" min="1" max="120" value="' + esc(quiz.durationMinutes || 10) + '" /></div>' +
+          '<div class="field"><label>' + esc(t("passThreshold")) + ' (%)</label><input type="number" id="eq-pass" min="1" max="100" value="' + esc(quiz.passScore || 85) + '" /></div>' +
+          "</div>" +
+          qItemsHtml +
+          '<div class="actions-inline">' +
+          '<button type="button" class="btn btn-sm" id="btn-add-edit-question">' + (lang === "fr" ? "+ Ajouter une question" : "+ Add question") + "</button>" +
+          '<button type="submit" class="btn btn-sm btn-primary">' + esc(t("saveBtn")) + "</button>" +
+          "</div>" +
+          "</form>" +
+          "</div>"
+        );
+      }
+
+      /* ==================== RÉSULTATS & SUIVI PÉDAGOGIQUE ==================== */
+      function renderResultsSection(user) {
+        var lang = state.settings.language || "fr";
+        var isStaff = user && (user.role === "admin" || user.role === "co");
+        var allRes = (state.results || []).filter(function (r) {
+          if (!isStaff && user) {
+            return normEmail(r.agentEmail) === normEmail(user.email);
+          }
+          if (state.session.filterQuizId && state.session.filterQuizId !== "all" && r.quizId !== state.session.filterQuizId) {
+            return false;
+          }
+          var s = (state.session.filterSearch || "").trim().toLowerCase();
+          if (s) {
+            var hay = (r.agentName + " " + r.agentEmail + " " + r.team).toLowerCase();
+            if (hay.indexOf(s) === -1) return false;
+          }
+          return true;
+        });
+
+        var rows = allRes
+          .slice()
+          .reverse()
+          .map(function (r) {
+            var q = (state.quizzes || []).find(function (item) { return item.id === r.quizId; });
+            var qTitle = q ? loc(q.title) : r.quizTitle || r.quizId;
+            var needPlan = r.score < 85;
+            return (
+              "<tr>" +
+              "<td><strong>" + esc(r.agentName) + '</strong><br/><span style="font-size:11px; color:var(--text-subtle);">' + esc(r.agentEmail) + " • " + esc(r.team) + "</span></td>" +
+              "<td>" + esc(qTitle) + "</td>" +
+              "<td><strong>" + formatPct(r.score) + "</strong></td>" +
+              '<td><span class="badge ' + (needPlan ? "badge-warn" : "badge-ok") + '">' + esc(needPlan ? t("actionBadge") : t("validatedBadge")) + "</span></td>" +
+              "<td>" + esc(r.observation || "—") + "</td>" +
+              '<td class="actions-inline">' +
+              '<button type="button" class="btn btn-sm" data-view-res="' + esc(r.id) + '">' + (lang === "fr" ? "Détail" : "Details") + "</button>" +
+              (isStaff
+                ? '<button type="button" class="btn btn-sm" data-obs-res="' + esc(r.id) + '">' + esc(t("addObservation")) + "</button>"
+                : "") +
+              (user && user.role === "admin"
+                ? '<button type="button" class="btn btn-sm btn-danger-soft" data-del-res="' + esc(r.id) + '">' + esc(t("deleteQuiz")) + "</button>"
+                : "") +
+              "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        var detailCard = "";
+        if (state.session.selectedResultId) {
+          var sel = (state.results || []).find(function (item) { return item.id === state.session.selectedResultId; });
+          if (sel) {
+            detailCard =
+              '<div class="card" style="background:var(--surface-2); margin-top:16px;">' +
+              '<div class="card-header">' +
+              "<div><strong>" + esc(sel.agentName) + "</strong> — " + formatPct(sel.score) + "</div>" +
+              '<button type="button" class="btn btn-sm" id="btn-close-res-detail">Fermer</button>' +
+              "</div>" +
+              (sel.details || [])
+                .map(function (d, idx) {
+                  return (
+                    '<div class="callout ' + (d.isCorrect ? "callout-ok" : "callout-bad") + '">' +
+                    "<strong>Q" + (idx + 1) + ". " + esc(d.prompt) + "</strong><br/>" +
+                    '<span style="font-size:12px;">' + (lang === "fr" ? "Réponse : " : "Answer: ") + esc(d.userAnswerText || "—") + " | " + esc(d.explanation) + "</span>" +
+                    "</div>"
+                  );
+                })
+                .join("") +
+              "</div>";
+          }
+        }
+
+        return (
+          '<div class="card">' +
+          '<div class="card-header">' +
+          '<div><h2 class="card-title">' + esc(t("navResults")) + " (" + allRes.length + ")</h2></div>" +
+          (isStaff ? '<button type="button" class="btn btn-sm btn-primary" id="btn-export-csv">' + esc(t("exportCsv")) + "</button>" : "") +
+          "</div>" +
+          (isStaff
+            ? '<div class="form-grid" style="margin-bottom:12px;">' +
+              '<div class="field"><label>Quiz</label><select id="flt-res-quiz"><option value="all">Tous les quiz</option>' +
+              (state.quizzes || [])
+                .map(function (q) {
+                  return '<option value="' + esc(q.id) + '" ' + (state.session.filterQuizId === q.id ? "selected" : "") + ">" + esc(loc(q.title)) + "</option>";
+                })
+                .join("") +
+              "</select></div>" +
+              '<div class="field"><label>' + (lang === "fr" ? "Recherche candidat / équipe" : "Search candidate / team") + '</label><input type="text" id="flt-res-search" value="' + esc(state.session.filterSearch || "") + '" /></div>' +
+              "</div>"
+            : "") +
+          '<div class="table-wrap"><table><thead><tr><th>Agent</th><th>Quiz</th><th>Score</th><th>Statut</th><th>Observation CO</th><th>Actions</th></tr></thead><tbody>' +
+          (rows || '<tr><td colspan="6" style="text-align:center; color:var(--text-muted);">' + (lang === "fr" ? "Aucun résultat enregistré." : "No results recorded yet.") + "</td></tr>") +
+          "</tbody></table></div>" +
+          detailCard +
+          "</div>"
+        );
+      }
+
+      /* ==================== GESTION DES COMPTES & RÔLES (ADMIN UNIQUEMENT) ==================== */
+      function renderUsersManagementSection(currentUser) {
+        var lang = state.settings.language || "fr";
+        var rows = (state.users || [])
+          .map(function (u) {
+            var isSelf = currentUser && u.id === currentUser.id;
+            return (
+              "<tr>" +
+              "<td><strong>" + esc(u.name) + '</strong><br/><span style="font-size:11px; color:var(--text-subtle);">' + esc(u.email) + "</span></td>" +
+              "<td>" + esc(u.team || "—") + "</td>" +
+              '<td><select data-user-role="' + esc(u.id) + '" ' + (isSelf ? "disabled" : "") + ">" +
+              '<option value="agent" ' + (u.role === "agent" ? "selected" : "") + ">" + esc(t("roleAgent")) + "</option>" +
+              '<option value="co" ' + (u.role === "co" ? "selected" : "") + ">" + esc(t("roleCo")) + "</option>" +
+              '<option value="admin" ' + (u.role === "admin" ? "selected" : "") + ">" + esc(t("roleAdmin")) + "</option>" +
+              "</select></td>" +
+              "<td>" + (u.active !== false ? '<span class="badge badge-ok">Actif</span>' : '<span class="badge badge-bad">Inactif</span>') + "</td>" +
+              '<td class="actions-inline">' +
+              (!isSelf
+                ? '<button type="button" class="btn btn-sm" data-save-user-role="' + esc(u.id) + '">' + esc(t("saveBtn")) + "</button>" +
+                  '<button type="button" class="btn btn-sm" data-toggle-user-active="' + esc(u.id) + '">' + (u.active !== false ? (lang === "fr" ? "Désactiver" : "Disable") : (lang === "fr" ? "Activer" : "Enable")) + "</button>"
+                : "") +
+              '<button type="button" class="btn btn-sm" data-reset-user-pw="' + esc(u.id) + '">' + (lang === "fr" ? "Modifier MDP" : "Change PW") + "</button>" +
+              (!isSelf
+                ? '<button type="button" class="btn btn-sm btn-danger-soft" data-del-user="' + esc(u.id) + '">' + esc(t("deleteQuiz")) + "</button>"
+                : "") +
+              "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+
+        return (
+          '<div class="card">' +
+          '<h2 class="card-title" style="margin-bottom:12px;">' + esc(t("navUsers")) + "</h2>" +
+          '<form id="create-user-form" class="card" style="background:var(--surface-2); padding:16px; margin-bottom:16px;">' +
+          '<h3 style="margin:0 0 10px; font-size:15px;">' + (lang === "fr" ? "Créer un compte utilisateur (CO / Formateur, Agent ou Admin)" : "Create User Account (CO / Trainer, Agent or Admin)") + "</h3>" +
+          '<div class="form-grid">' +
+          '<div class="field"><label>' + esc(t("fullName")) + '</label><input type="text" id="new-u-name" required /></div>' +
+          '<div class="field"><label>' + esc(t("emailLabel")) + '</label><input type="email" id="new-u-email" required /></div>' +
+          '<div class="field"><label>Rôle *</label><select id="new-u-role"><option value="agent">' + esc(t("roleAgent")) + '</option><option value="co">' + esc(t("roleCo")) + '</option><option value="admin">' + esc(t("roleAdmin")) + "</option></select></div>" +
+          '<div class="field"><label>' + esc(t("teamLabel")) + '</label><input type="text" id="new-u-team" value="Admission" /></div>' +
+          '<div class="field"><label>' + esc(t("passwordLabel")) + '</label><input type="password" id="new-u-pw" required minlength="6" /></div>' +
+          "</div>" +
+          '<button type="submit" class="btn btn-sm btn-primary">' + (lang === "fr" ? "Créer le compte" : "Create account") + "</button>" +
+          "</form>" +
+          '<div class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>Équipe</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr></thead><tbody>' +
+          rows +
+          "</tbody></table></div>" +
+          "</div>"
+        );
+      }
+
+      /* ==================== PARAMÈTRES (LOGO, LANGUE & RÉINITIALISATIONS) ==================== */
+      function renderSettingsSection(user) {
+        var lang = state.settings.language || "fr";
+        var isAdmin = user && user.role === "admin";
+        return (
+          '<div class="card">' +
+          '<h2 class="card-title" style="margin-bottom:14px;">' + esc(t("settingsTitle")) + "</h2>" +
+          '<div class="callout" style="margin-bottom:16px;">' +
+          "<strong>" + esc(t("langSectionTitle")) + "</strong><br/>" +
+          '<div class="actions-inline" style="margin-top:8px;">' +
+          '<button type="button" class="btn btn-sm ' + (lang === "fr" ? "btn-primary" : "") + '" data-set-lang="fr">Français (FR)</button>' +
+          '<button type="button" class="btn btn-sm ' + (lang === "en" ? "btn-primary" : "") + '" data-set-lang="en">English (EN)</button>' +
+          "</div>" +
+          "</div>" +
+          '<form id="branding-settings-form" class="card" style="background:var(--surface-2); padding:16px; margin-bottom:16px;">' +
+          '<h3 style="margin:0 0 10px; font-size:15px;">' + esc(t("logoSectionTitle")) + "</h3>" +
+          '<div class="form-grid">' +
+          '<div class="field"><label>' + (lang === "fr" ? "Nom de l'organisation" : "Organization name") + '</label><input type="text" id="set-org-name" value="' + esc(state.settings.orgName || "Rocket School") + '" /></div>' +
+          '<div class="field"><label>' + (lang === "fr" ? "Sigle de repli (2-3 lettres)" : "Fallback initials (2-3 chars)") + '</label><input type="text" id="set-logo-fallback" maxlength="4" value="' + esc(state.settings.logoFallback || "RS") + '" /></div>' +
+          '<div class="field"><label>Sous-titre (FR)</label><input type="text" id="set-sub-fr" value="' + esc((state.settings.orgSubtitle && state.settings.orgSubtitle.fr) || "") + '" /></div>' +
+          '<div class="field"><label>Subtitle (EN)</label><input type="text" id="set-sub-en" value="' + esc((state.settings.orgSubtitle && state.settings.orgSubtitle.en) || "") + '" /></div>' +
+          '<div class="field"><label>' + (lang === "fr" ? "URL du logo (PNG, SVG, JPG)" : "Logo URL (PNG, SVG, JPG)") + '</label><input type="url" id="set-logo-url" placeholder="https://..." value="' + esc(state.settings.logoUrl || "") + '" /></div>' +
+          '<div class="field"><label>' + (lang === "fr" ? "Ou importer un fichier image local" : "Or upload a local image file") + '</label><input type="file" id="set-logo-file" accept="image/*" /></div>' +
+          "</div>" +
+          '<div class="actions-inline">' +
+          '<button type="submit" class="btn btn-sm btn-primary">' + esc(t("saveBtn")) + "</button>" +
+          '<button type="button" class="btn btn-sm" id="btn-reset-logo">' + (lang === "fr" ? "Réinitialiser le logo" : "Reset logo") + "</button>" +
+          "</div>" +
+          "</form>" +
+          (isAdmin
+            ? '<div class="card" style="background:var(--bad-soft); border-color:var(--bad-border); padding:16px; margin-bottom:0;">' +
+              '<h3 style="margin:0 0 10px; font-size:15px; color:var(--bad);">' + esc(t("resetSectionTitle")) + "</h3>" +
+              '<div class="actions-inline">' +
+              '<button type="button" class="btn btn-sm" id="btn-reset-quizzes-only">' + esc(t("resetQuizzesOnlyBtn")) + "</button>" +
+              '<button type="button" class="btn btn-sm btn-danger-soft" id="btn-reset-all-app">' + esc(t("resetAllAppBtn")) + "</button>" +
+              "</div>" +
+              "</div>"
+            : "") +
+          "</div>"
+        );
+      }
+
+      /* ==================== VUES DÉDIÉES PAR RÔLE CONNECTÉ ==================== */
+      function renderAuthenticatedWorkspace(user) {
+        if (state.session.runner) {
+          return renderQuizRunner(user);
+        }
+
+        var lang = state.settings.language || "fr";
+        var tab = state.session.activeTab || "dashboard";
+        var totalResults = (state.results || []).length;
+        var avgScore =
+          totalResults > 0
+            ? state.results.reduce(function (acc, r) { return acc + Number(r.score || 0); }, 0) / totalResults
+            : null;
+        var actionCount = (state.results || []).filter(function (r) { return Number(r.score) < 85; }).length;
+
+        if (user.role === "agent") {
+          var myResults = (state.results || []).filter(function (r) {
+            return normEmail(r.agentEmail) === normEmail(user.email);
+          });
+          var myAvg =
+            myResults.length > 0
+              ? myResults.reduce(function (acc, r) { return acc + Number(r.score || 0); }, 0) / myResults.length
+              : null;
+
+          return (
+            '<div class="card">' +
+            '<div class="card-header">' +
+            '<div><span class="badge badge-primary">' + esc(t("roleAgent")) + '</span><h2 class="card-title" style="margin-top:6px;">' + esc(t("navMySpace")) + " — " + esc(user.name) + "</h2></div>" +
+            "</div>" +
+            '<div class="kpi-grid">' +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Quiz disponibles" : "Available quizzes") + '</div><div class="kpi-val">' + (state.quizzes || []).length + "</div></div>" +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Mes passations" : "My attempts") + '</div><div class="kpi-val">' + myResults.length + "</div></div>" +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Ma moyenne" : "My average") + '</div><div class="kpi-val">' + formatPct(myAvg) + "</div></div>" +
+            "</div>" +
+            "</div>" +
+            renderQuizCardsSection(user) +
+            renderResultsSection(user)
+          );
+        }
+
+        var tabsHtml =
+          '<div class="tabs">' +
+          '<button type="button" class="tab-btn ' + (tab === "dashboard" ? "active" : "") + '" data-tab="dashboard">' + esc(t("navDashboard")) + "</button>" +
+          '<button type="button" class="tab-btn ' + (tab === "quizzes" ? "active" : "") + '" data-tab="quizzes">' + esc(t("navQuizzes")) + "</button>" +
+          '<button type="button" class="tab-btn ' + (tab === "results" ? "active" : "") + '" data-tab="results">' + esc(t("navResults")) + "</button>" +
+          (user.role === "admin"
+            ? '<button type="button" class="tab-btn ' + (tab === "users" ? "active" : "") + '" data-tab="users">' + esc(t("navUsers")) + "</button>"
+            : "") +
+          '<button type="button" class="tab-btn ' + (tab === "settings" ? "active" : "") + '" data-tab="settings">' + esc(t("navSettings")) + "</button>" +
+          "</div>";
+
+        var content = "";
+        if (tab === "quizzes") {
+          content = renderQuizEditorModal() + renderQuizCardsSection(user);
+        } else if (tab === "results") {
+          content = renderResultsSection(user);
+        } else if (tab === "users" && user.role === "admin") {
+          content = renderUsersManagementSection(user);
+        } else if (tab === "settings") {
+          content = renderSettingsSection(user);
+        } else {
+          content =
+            '<div class="kpi-grid">' +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Quiz actifs" : "Active quizzes") + '</div><div class="kpi-val">' + (state.quizzes || []).length + "</div></div>" +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Passations totales" : "Total attempts") + '</div><div class="kpi-val">' + totalResults + "</div></div>" +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Moyenne générale" : "Overall average") + '</div><div class="kpi-val">' + formatPct(avgScore) + "</div></div>" +
+            '<div class="kpi-box"><div class="kpi-label">' + (lang === "fr" ? "Plans d'action (< 85 %)" : "Action plans (< 85%)") + '</div><div class="kpi-val" style="color:var(--bad);">' + actionCount + "</div></div>" +
+            "</div>" +
+            renderQuizEditorModal() +
+            renderQuizCardsSection(user) +
+            renderResultsSection(user);
+        }
+
+        return (
+          '<div class="card">' +
+          '<div class="card-header">' +
+          '<div><span class="badge ' + (user.role === "admin" ? "badge-orange" : "badge-purple") + '">' + esc(getRoleLabel(user.role)) + '</span><h2 class="card-title" style="margin-top:6px;">' + esc(user.name) + " — " + esc(user.team || "") + "</h2></div>" +
+          "</div>" +
+          tabsHtml +
+          "</div>" +
+          content
+        );
+      }
+
+      /* ==================== LOGIQUE D'ÉVALUATION D'UN QUIZ ==================== */
+      function gradeAndFinishQuiz() {
+        var run = state.session.runner;
+        if (!run) return;
+        var quiz = (state.quizzes || []).find(function (q) { return q.id === run.quizId; });
+        if (!quiz) return;
+
+        var lang = state.settings.language || "fr";
+        var questions = quiz.questions || [];
+        var correctCount = 0;
+
+        var details = questions.map(function (q) {
+          var ans = run.answers[q.id];
+          var isCorrect = false;
+          var userAnswerText = "";
+
+          if (q.type === "text") {
+            userAnswerText = String(ans || "").trim();
+            var low = userAnswerText.toLowerCase();
+            var kws = (q.keywords && (q.keywords[lang] || q.keywords.fr)) || [];
+            var matched = kws.filter(function (kw) {
+              return low.indexOf(String(kw).toLowerCase()) !== -1;
+            }).length;
+            var needed = Math.min(kws.length, Number(q.minKeywords) || 1);
+            isCorrect = kws.length === 0 ? userAnswerText.length > 0 : matched >= needed;
+          } else {
+            var chosen = Array.isArray(ans) ? ans.slice().sort() : [];
+            var expected = Array.isArray(q.correctIndices) ? q.correctIndices.slice().sort() : [];
+            var opts = loc(q.options) || [];
+            userAnswerText = chosen.map(function (i) { return opts[i] || ""; }).join(" ; ");
+            isCorrect =
+              chosen.length === expected.length &&
+              chosen.every(function (v, idx) { return v === expected[idx]; });
+          }
+
+          if (isCorrect) correctCount += 1;
+          return {
+            questionId: q.id,
+            prompt: loc(q.prompt),
+            isCorrect: isCorrect,
+            userAnswerText: userAnswerText,
+            explanation: loc(q.explanation)
+          };
+        });
+
+        var score = questions.length > 0 ? Math.round((correctCount / questions.length) * 1000) / 10 : 0;
+        var resultObj = {
+          id: "res-" + Date.now(),
+          quizId: quiz.id,
+          quizTitle: loc(quiz.title),
+          agentName: run.agentName,
+          agentEmail: run.agentEmail,
+          team: run.team,
+          score: score,
+          correctCount: correctCount,
+          totalQuestions: questions.length,
+          details: details,
+          observation: "",
+          submittedAt: new Date().toISOString()
+        };
+
+        state.results.push(resultObj);
+        run.step = "completed";
+        run.completedResultId = resultObj.id;
+        saveState();
+        renderApp();
+      }
+
+      /* ==================== LIAISON DES ÉVÉNEMENTS ==================== */
+      function bindEvents() {
+        document.querySelectorAll("[data-set-lang]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.settings.language = btn.getAttribute("data-set-lang") || "fr";
+            saveState();
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll("[data-toggle-pw]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var inp = document.getElementById(btn.getAttribute("data-toggle-pw"));
+            if (!inp) return;
+            var isPw = inp.type === "password";
+            inp.type = isPw ? "text" : "password";
+            btn.textContent = isPw ? t("hide") : t("show");
+          });
+        });
+
+        var setupPwInp = document.getElementById("setup-admin-pw");
+        if (setupPwInp) {
+          setupPwInp.addEventListener("input", function () {
+            var st = evaluatePasswordStrength(setupPwInp.value);
+            var fill = document.getElementById("setup-pw-strength-fill");
+            var lbl = document.getElementById("setup-pw-strength-label");
+            if (fill) { fill.style.width = st.pct + "%"; fill.style.background = st.color; }
+            if (lbl) lbl.textContent = st.label;
+          });
+        }
+
+        var firstAdminForm = document.getElementById("first-admin-form");
+        if (firstAdminForm) {
+          firstAdminForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var lang = state.settings.language || "fr";
+            var name = ((document.getElementById("setup-admin-name") || {}).value || "").trim();
+            var email = normEmail((document.getElementById("setup-admin-email") || {}).value || "");
+            var team = ((document.getElementById("setup-admin-team") || {}).value || "").trim();
+            var pw1 = (document.getElementById("setup-admin-pw") || {}).value || "";
+            var pw2 = (document.getElementById("setup-admin-pw2") || {}).value || "";
+
+            if (!name || !isValidEmail(email)) {
+              showAlert(lang === "fr" ? "Champs invalides" : "Invalid fields", lang === "fr" ? "Veuillez saisir un nom et une adresse e-mail valide." : "Please enter a valid name and email address.");
+              return;
+            }
+            if (pw1.length < 6) {
+              showAlert(lang === "fr" ? "Mot de passe trop court" : "Password too short", lang === "fr" ? "Le mot de passe doit contenir au moins 6 caractères." : "Password must be at least 6 characters.");
+              return;
+            }
+            if (pw1 !== pw2) {
+              showAlert(lang === "fr" ? "Confirmation incorrecte" : "Password mismatch", lang === "fr" ? "Les deux mots de passe ne correspondent pas." : "The two passwords do not match.");
+              return;
+            }
+
+            var newAdmin = {
+              id: "user-admin-" + Date.now(),
+              role: "admin",
+              name: name,
+              email: email,
+              team: team || t("defaultAdminTeam"),
+              password: pw1,
+              active: true,
+              createdAt: new Date().toISOString()
+            };
+
+            state.users.push(newAdmin);
+            state.session.currentUserId = newAdmin.id;
+            state.session.activeTab = "dashboard";
+            state.session.authMode = "login";
+            saveState();
+            renderApp();
+          });
+        }
+
+        var loginForm = document.getElementById("login-form");
+        if (loginForm) {
+          loginForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var lang = state.settings.language || "fr";
+            var email = normEmail((document.getElementById("login-email") || {}).value || "");
+            var pw = (document.getElementById("login-pw") || {}).value || "";
+
+            var user = (state.users || []).find(function (u) {
+              return normEmail(u.email) === email && u.password === pw;
+            });
+
+            if (!user) {
+              showAlert(lang === "fr" ? "Connexion refusée" : "Sign in failed", lang === "fr" ? "Adresse e-mail ou mot de passe incorrect." : "Incorrect email address or password.");
+              return;
+            }
+            if (user.active === false) {
+              showAlert(lang === "fr" ? "Compte désactivé" : "Account disabled", lang === "fr" ? "Ce compte a été désactivé par l'administrateur." : "This account has been disabled by the administrator.");
+              return;
+            }
+
+            state.session.currentUserId = user.id;
+            state.session.activeTab = "dashboard";
+            saveState();
+            renderApp();
+          });
+        }
+
+        var logoutBtn = document.getElementById("btn-logout");
+        if (logoutBtn) {
+          logoutBtn.addEventListener("click", function () {
+            state.session.currentUserId = null;
+            state.session.runner = null;
+            state.session.authMode = "login";
+            saveState();
+            renderApp();
+          });
+        }
+
+        var myAccBtn = document.getElementById("btn-open-account-modal");
+        if (myAccBtn) {
+          myAccBtn.addEventListener("click", function () {
+            var u = getCurrentUser();
+            if (!u) return;
+            showAlert(
+              t("myAccount"),
+              u.name + "\n" + u.email + "\n" + getRoleLabel(u.role) + " • " + (u.team || "")
+            );
+          });
+        }
+
+        /* Récupération mot de passe en 3 étapes */
+        var openRecBtn = document.getElementById("btn-open-recovery");
+        if (openRecBtn) {
+          openRecBtn.addEventListener("click", function () {
+            var prefill = normEmail((document.getElementById("login-email") || {}).value || "");
+            state.session.authMode = "recovery";
+            state.session.recovery = { step: 1, email: prefill, method: "code", code: "", expiresAt: 0, verified: false };
+            saveState();
+            renderApp();
+          });
+        }
+
+        var backLoginBtn = document.getElementById("btn-back-login");
+        if (backLoginBtn) {
+          backLoginBtn.addEventListener("click", function () {
+            state.session.authMode = "login";
+            saveState();
+            renderApp();
+          });
+        }
+
+        var recStep1 = document.getElementById("rec-step1-form");
+        if (recStep1) {
+          recStep1.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var lang = state.settings.language || "fr";
+            var email = normEmail((document.getElementById("rec-email") || {}).value || "");
+            var found = (state.users || []).find(function (u) { return normEmail(u.email) === email && u.active !== false; });
+            if (!found) {
+              showAlert(lang === "fr" ? "Compte introuvable" : "Account not found", lang === "fr" ? "Aucun compte actif ne correspond à cette adresse e-mail." : "No active account matches this email address.");
+              return;
+            }
+            var code = String(Math.floor(100000 + Math.random() * 900000));
+            state.session.recovery = {
+              step: 2,
+              email: found.email,
+              method: "code",
+              code: code,
+              expiresAt: Date.now() + 600000,
+              verified: false
+            };
+            saveState();
+            renderApp();
+          });
+        }
+
+        var recMethodSel = document.getElementById("rec-method");
+        if (recMethodSel) {
+          recMethodSel.addEventListener("change", function () {
+            state.session.recovery.method = recMethodSel.value;
+            saveState();
+            renderApp();
+          });
+        }
+
+        var resendCodeBtn = document.getElementById("btn-resend-rec-code");
+        if (resendCodeBtn) {
+          resendCodeBtn.addEventListener("click", function () {
+            state.session.recovery.code = String(Math.floor(100000 + Math.random() * 900000));
+            state.session.recovery.expiresAt = Date.now() + 600000;
+            saveState();
+            renderApp();
+          });
+        }
+
+        var recStep2 = document.getElementById("rec-step2-form");
+        if (recStep2) {
+          recStep2.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var lang = state.settings.language || "fr";
+            var rec = state.session.recovery;
+            var proof = ((document.getElementById("rec-proof") || {}).value || "").trim();
+            var user = (state.users || []).find(function (u) { return normEmail(u.email) === normEmail(rec.email); });
+            if (!user) return;
+
+            if (rec.method === "team") {
+              if (proof.toLowerCase() !== String(user.team || "").trim().toLowerCase()) {
+                showAlert(lang === "fr" ? "Vérification échouée" : "Verification failed", lang === "fr" ? "L'équipe renseignée ne correspond pas au profil." : "The team entered does not match the account.");
+                return;
+              }
+            } else {
+              if (Date.now() > rec.expiresAt) {
+                showAlert(lang === "fr" ? "Code expiré" : "Code expired", lang === "fr" ? "Veuillez renvoyer un nouveau code." : "Please request a new code.");
+                return;
+              }
+              if (proof !== rec.code) {
+                showAlert(lang === "fr" ? "Code invalide" : "Invalid code", lang === "fr" ? "Le code saisi est incorrect." : "The code entered is incorrect.");
+                return;
+              }
+            }
+
+            rec.step = 3;
+            rec.verified = true;
+            saveState();
+            renderApp();
+          });
+        }
+
+        var recNewPwInp = document.getElementById("rec-new-pw");
+        if (recNewPwInp) {
+          recNewPwInp.addEventListener("input", function () {
+            var st = evaluatePasswordStrength(recNewPwInp.value);
+            var fill = document.getElementById("rec-pw-strength-fill");
+            var lbl = document.getElementById("rec-pw-strength-label");
+            if (fill) { fill.style.width = st.pct + "%"; fill.style.background = st.color; }
+            if (lbl) lbl.textContent = st.label;
+          });
+        }
+
+        var recStep3 = document.getElementById("rec-step3-form");
+        if (recStep3) {
+          recStep3.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var lang = state.settings.language || "fr";
+            var p1 = (document.getElementById("rec-new-pw") || {}).value || "";
+            var p2 = (document.getElementById("rec-new-pw2") || {}).value || "";
+            if (p1.length < 6 || p1 !== p2) {
+              showAlert(lang === "fr" ? "Erreur" : "Error", lang === "fr" ? "Vérifiez que les deux mots de passe correspondent (6 caractères min.)." : "Ensure both passwords match (min. 6 characters).");
+              return;
+            }
+            var rec = state.session.recovery;
+            var user = (state.users || []).find(function (u) { return normEmail(u.email) === normEmail(rec.email); });
+            if (user) {
+              user.password = p1;
+            }
+            state.session.authMode = "login";
+            state.session.recovery.step = 1;
+            saveState();
+            renderApp();
+            showAlert(lang === "fr" ? "Mot de passe mis à jour" : "Password updated", lang === "fr" ? "Vous pouvez maintenant vous connecter avec votre nouveau mot de passe." : "You can now sign in with your new password.");
+          });
+        }
+
+        /* Onglets & Actions Quiz */
+        document.querySelectorAll("[data-tab]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.session.activeTab = btn.getAttribute("data-tab");
+            saveState();
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll("[data-launch-quiz]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var qid = btn.getAttribute("data-launch-quiz");
+            var quiz = (state.quizzes || []).find(function (q) { return q.id === qid; });
+            var user = getCurrentUser();
+            if (!quiz || !user) return;
+            state.session.runner = {
+              quizId: quiz.id,
+              agentName: user.name,
+              agentEmail: user.email,
+              team: user.team || "",
+              currentIndex: 0,
+              answers: {},
+              step: "questions",
+              endsAt: Date.now() + (Number(quiz.durationMinutes) || 10) * 60000
+            };
+            saveState();
+            renderApp();
+          });
+        });
+
+        var runnerText = document.getElementById("runner-text-answer");
+        if (runnerText && state.session.runner) {
+          runnerText.addEventListener("input", function () {
+            var run = state.session.runner;
+            var quiz = (state.quizzes || []).find(function (q) { return q.id === run.quizId; });
+            var q = quiz && quiz.questions[run.currentIndex || 0];
+            if (q) {
+              run.answers[q.id] = runnerText.value;
+              saveState();
+            }
+          });
+        }
+
+        var choiceList = document.getElementById("runner-choice-list");
+        if (choiceList && state.session.runner) {
+          choiceList.querySelectorAll("input[name='runner-opt']").forEach(function (inp) {
+            inp.addEventListener("change", function () {
+              var run = state.session.runner;
+              var quiz = (state.quizzes || []).find(function (q) { return q.id === run.quizId; });
+              var q = quiz && quiz.questions[run.currentIndex || 0];
+              if (!q) return;
+              if (q.type === "multiple") {
+                run.answers[q.id] = Array.from(choiceList.querySelectorAll("input[name='runner-opt']:checked")).map(function (el) {
+                  return Number(el.value);
+                });
+              } else {
+                run.answers[q.id] = [Number(inp.value)];
+              }
+              saveState();
+              renderApp();
+            });
+          });
+        }
+
+        var prevBtn = document.getElementById("btn-runner-prev");
+        if (prevBtn) {
+          prevBtn.addEventListener("click", function () {
+            state.session.runner.currentIndex = Math.max(0, (state.session.runner.currentIndex || 0) - 1);
+            saveState();
+            renderApp();
+          });
+        }
+
+        var nextBtn = document.getElementById("btn-runner-next");
+        if (nextBtn) {
+          nextBtn.addEventListener("click", function () {
+            state.session.runner.currentIndex = (state.session.runner.currentIndex || 0) + 1;
+            saveState();
+            renderApp();
+          });
+        }
+
+        var reviewBtn = document.getElementById("btn-runner-review");
+        if (reviewBtn) {
+          reviewBtn.addEventListener("click", function () {
+            state.session.runner.step = "review";
+            saveState();
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll("[data-jump-idx]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.session.runner.currentIndex = Number(btn.getAttribute("data-jump-idx"));
+            state.session.runner.step = "questions";
+            saveState();
+            renderApp();
+          });
+        });
+
+        var backQBtn = document.getElementById("btn-back-questions");
+        if (backQBtn) {
+          backQBtn.addEventListener("click", function () {
+            state.session.runner.step = "questions";
+            saveState();
+            renderApp();
+          });
+        }
+
+        var submitFinalBtn = document.getElementById("btn-submit-quiz-final");
+        if (submitFinalBtn) {
+          submitFinalBtn.addEventListener("click", gradeAndFinishQuiz);
+        }
+
+        var closeRunnerBtn = document.getElementById("btn-close-runner");
+        if (closeRunnerBtn) {
+          closeRunnerBtn.addEventListener("click", function () {
+            state.session.runner = null;
+            saveState();
+            renderApp();
+          });
+        }
+
+        /* Édition / Création de quiz */
+        var createQuizBtn = document.getElementById("btn-create-new-quiz");
+        if (createQuizBtn) {
+          createQuizBtn.addEventListener("click", function () {
+            var newQ = {
+              id: "quiz-" + Date.now(),
+              color: "primary",
+              durationMinutes: 10,
+              passScore: 85,
+              title: { fr: "Nouveau quiz", en: "New quiz" },
+              category: { fr: "Évaluation", en: "Assessment" },
+              description: { fr: "Description du quiz", en: "Quiz description" },
+              questions: [
+                {
+                  id: "q-" + Date.now(),
+                  type: "single",
+                  prompt: { fr: "Question 1", en: "Question 1" },
+                  options: { fr: ["Option A", "Option B"], en: ["Option A", "Option B"] },
+                  correctIndices: [0],
+                  keywords: { fr: [], en: [] },
+                  minKeywords: 0,
+                  explanation: { fr: "Explication", en: "Explanation" }
+                }
+              ]
+            };
+            state.quizzes.push(newQ);
+            state.session.editingQuizId = newQ.id;
+            saveState();
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll("[data-edit-quiz]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.session.editingQuizId = btn.getAttribute("data-edit-quiz");
+            saveState();
+            renderApp();
+          });
+        });
+
+        document.querySelectorAll("[data-delete-quiz]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var qid = btn.getAttribute("data-delete-quiz");
+            openModal({
+              title: t("deleteQuiz"),
+              text: "Confirmer la suppression de ce quiz ?",
+              danger: true,
+              showCancel: true,
+              onConfirm: function () {
+                state.quizzes = state.quizzes.filter(function (q) { return q.id !== qid; });
+                if (state.session.editingQuizId === qid) state.session.editingQuizId = null;
+                saveState();
+                renderApp();
+              }
+            });
+          });
+        });
+
+        var closeEditorBtn = document.getElementById("btn-close-quiz-editor");
+        if (closeEditorBtn) {
+          closeEditorBtn.addEventListener("click", function () {
+            state.session.editingQuizId = null;
+            saveState();
+            renderApp();
+          });
+        }
+
+        var addEditQBtn = document.getElementById("btn-add-edit-question");
+        if (addEditQBtn) {
+          addEditQBtn.addEventListener("click", function () {
+            var quiz = (state.quizzes || []).find(function (q) { return q.id === state.session.editingQuizId; });
+            if (!quiz) return;
+            quiz.questions.push({
+              id: "q-" + Date.now(),
+              type: "single",
+              prompt: { fr: "Nouvelle question", en: "New question" },
+              options: { fr: ["Choix 1", "Choix 2"], en: ["Choice 1", "Choice 2"] },
+              correctIndices: [0],
+              keywords: { fr: [], en: [] },
+              minKeywords: 0,
+              explanation: { fr: "", en: "" }
+            });
+            saveState();
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll("[data-del-edit-q]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var qid = btn.getAttribute("data-del-edit-q");
+            var quiz = (state.quizzes || []).find(function (q) { return q.id === state.session.editingQuizId; });
+            if (!quiz) return;
+            quiz.questions = quiz.questions.filter(function (item) { return item.id !== qid; });
+            saveState();
+            renderApp();
+          });
+        });
+
+        var quizEditorForm = document.getElementById("quiz-editor-form");
+        if (quizEditorForm) {
+          quizEditorForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var quiz = (state.quizzes || []).find(function (q) { return q.id === state.session.editingQuizId; });
+            if (!quiz) return;
+
+            quiz.title.fr = ((document.getElementById("eq-title-fr") || {}).value || "").trim() || quiz.title.fr;
+            quiz.title.en = ((document.getElementById("eq-title-en") || {}).value || "").trim() || quiz.title.en;
+            quiz.category.fr = ((document.getElementById("eq-cat-fr") || {}).value || "").trim();
+            quiz.category.en = ((document.getElementById("eq-cat-en") || {}).value || "").trim();
+            quiz.durationMinutes = Number((document.getElementById("eq-dur") || {}).value) || 10;
+            quiz.passScore = Number((document.getElementById("eq-pass") || {}).value) || 85;
+
+            var pick = function (attr, id) {
+              return Array.from(document.querySelectorAll("[" + attr + "]")).find(function (el) {
+                return el.getAttribute(attr) === id;
+              });
+            };
+
+            quiz.questions.forEach(function (q) {
+              var tp = pick("data-eq-type", q.id);
+              var cr = pick("data-eq-corr", q.id);
+              var pfr = pick("data-eq-pfr", q.id);
+              var pen = pick("data-eq-pen", q.id);
+              var ofr = pick("data-eq-ofr", q.id);
+              var oen = pick("data-eq-oen", q.id);
+              var kfr = pick("data-eq-kfr", q.id);
+              var ken = pick("data-eq-ken", q.id);
+              var efr = pick("data-eq-efr", q.id);
+              var een = pick("data-eq-een", q.id);
+
+              if (tp) q.type = tp.value;
+              if (pfr) q.prompt.fr = pfr.value;
+              if (pen) q.prompt.en = pen.value;
+              if (ofr) q.options.fr = ofr.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+              if (oen) q.options.en = oen.value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean);
+              if (cr) {
+                q.correctIndices = cr.value
+                  .split(",")
+                  .map(function (s) { return Number(s.trim()); })
+                  .filter(function (n) { return !Number.isNaN(n) && n >= 0; });
+              }
+              if (kfr) q.keywords.fr = kfr.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+              if (ken) q.keywords.en = ken.value.split(",").map(function (s) { return s.trim(); }).filter(Boolean);
+              if (efr) q.explanation.fr = efr.value;
+              if (een) q.explanation.en = een.value;
+            });
+
+            state.session.editingQuizId = null;
+            saveState();
+            renderApp();
+          });
+        }
+
+        /* Résultats, filtres, observations & export CSV */
+        var fltQuiz = document.getElementById("flt-res-quiz");
+        if (fltQuiz) {
+          fltQuiz.addEventListener("change", function () {
+            state.session.filterQuizId = fltQuiz.value;
+            saveState();
+            renderApp();
+          });
+        }
+
+        var fltSearch = document.getElementById("flt-res-search");
+        if (fltSearch) {
+          fltSearch.addEventListener("input", function () {
+            state.session.filterSearch = fltSearch.value;
+            saveState();
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll("[data-view-res]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.session.selectedResultId = btn.getAttribute("data-view-res");
+            saveState();
+            renderApp();
+          });
+        });
+
+        var closeResDet = document.getElementById("btn-close-res-detail");
+        if (closeResDet) {
+          closeResDet.addEventListener("click", function () {
+            state.session.selectedResultId = null;
+            saveState();
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll("[data-obs-res]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var rid = btn.getAttribute("data-obs-res");
+            var res = (state.results || []).find(function (r) { return r.id === rid; });
+            if (!res) return;
+            var backdrop = document.getElementById("center-modal-backdrop");
+            var titleEl = document.getElementById("center-modal-title");
+            var textEl = document.getElementById("center-modal-text");
+            var actionsEl = document.getElementById("center-modal-actions");
+            titleEl.textContent = t("addObservation") + " — " + res.agentName;
+            textEl.innerHTML = '<textarea id="modal-obs-input" style="width:100%; min-height:80px; padding:8px; border-radius:8px; border:1px solid #cbd5e1;">' + esc(res.observation || "") + "</textarea>";
+            actionsEl.innerHTML = "";
+            var cancelB = document.createElement("button");
+            cancelB.type = "button";
+            cancelB.className = "btn btn-sm";
+            cancelB.textContent = t("cancelBtn");
+            cancelB.addEventListener("click", function () { backdrop.classList.remove("open"); });
+            var saveB = document.createElement("button");
+            saveB.type = "button";
+            saveB.className = "btn btn-sm btn-primary";
+            saveB.textContent = t("saveBtn");
+            saveB.addEventListener("click", function () {
+              res.observation = ((document.getElementById("modal-obs-input") || {}).value || "").trim();
+              backdrop.classList.remove("open");
+              saveState();
+              renderApp();
+            });
+            actionsEl.appendChild(cancelB);
+            actionsEl.appendChild(saveB);
+            backdrop.classList.add("open");
+          });
+        });
+
+        document.querySelectorAll("[data-del-res]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var rid = btn.getAttribute("data-del-res");
+            openModal({
+              title: t("deleteQuiz"),
+              text: "Supprimer ce résultat ?",
+              danger: true,
+              showCancel: true,
+              onConfirm: function () {
+                state.results = state.results.filter(function (r) { return r.id !== rid; });
+                saveState();
+                renderApp();
+              }
+            });
+          });
+        });
+
+        var expCsvBtn = document.getElementById("btn-export-csv");
+        if (expCsvBtn) {
+          expCsvBtn.addEventListener("click", function () {
+            var rows = [["Agent", "Email", "Equipe", "Quiz", "Score (%)", "Observation"]];
+            (state.results || []).forEach(function (r) {
+              rows.push([r.agentName, r.agentEmail, r.team, r.quizTitle, r.score, r.observation || ""]);
+            });
+            var csv = rows.map(function (row) {
+              return row.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(";");
+            }).join("\r\n");
+            var blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+            var a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "rocket-school-resultats.csv";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          });
+        }
+
+        /* Gestion des comptes utilisateurs par l'Admin */
+        var createUserForm = document.getElementById("create-user-form");
+        if (createUserForm) {
+          createUserForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var name = ((document.getElementById("new-u-name") || {}).value || "").trim();
+            var email = normEmail((document.getElementById("new-u-email") || {}).value || "");
+            var role = (document.getElementById("new-u-role") || {}).value || "agent";
+            var team = ((document.getElementById("new-u-team") || {}).value || "").trim();
+            var pw = (document.getElementById("new-u-pw") || {}).value || "";
+
+            if (!name || !isValidEmail(email) || pw.length < 6) {
+              showAlert("Erreur", "Veuillez vérifier le nom, l'adresse e-mail et le mot de passe (6 caractères minimum).");
+              return;
+            }
+            if ((state.users || []).some(function (u) { return normEmail(u.email) === email; })) {
+              showAlert("Doublon", "Un compte utilise déjà cette adresse e-mail.");
+              return;
+            }
+
+            state.users.push({
+              id: "user-" + Date.now(),
+              role: role,
+              name: name,
+              email: email,
+              team: team,
+              password: pw,
+              active: true,
+              createdAt: new Date().toISOString()
+            });
+            saveState();
+            renderApp();
+          });
+        }
+
+        document.querySelectorAll("[data-save-user-role]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var uid = btn.getAttribute("data-save-user-role");
+            var sel = Array.from(document.querySelectorAll("[data-user-role]")).find(function (el) {
+              return el.getAttribute("data-user-role") === uid;
+            });
+            var u = (state.users || []).find(function (item) { return item.id === uid; });
+            if (u && sel) {
+              u.role = sel.value;
+              saveState();
+              renderApp();
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-toggle-user-active]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var uid = btn.getAttribute("data-toggle-user-active");
+            var u = (state.users || []).find(function (item) { return item.id === uid; });
+            if (u) {
+              u.active = u.active === false;
+              saveState();
+              renderApp();
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-reset-user-pw]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var uid = btn.getAttribute("data-reset-user-pw");
+            var u = (state.users || []).find(function (item) { return item.id === uid; });
+            if (!u) return;
+            var backdrop = document.getElementById("center-modal-backdrop");
+            var titleEl = document.getElementById("center-modal-title");
+            var textEl = document.getElementById("center-modal-text");
+            var actionsEl = document.getElementById("center-modal-actions");
+            titleEl.textContent = "Nouveau mot de passe — " + u.name;
+            textEl.innerHTML = '<input type="password" id="modal-new-user-pw" minlength="6" placeholder="Minimum 6 caractères" style="width:100%; padding:9px; border-radius:8px; border:1px solid #cbd5e1;" />';
+            actionsEl.innerHTML = "";
+            var cBtn = document.createElement("button");
+            cBtn.type = "button";
+            cBtn.className = "btn btn-sm";
+            cBtn.textContent = t("cancelBtn");
+            cBtn.addEventListener("click", function () { backdrop.classList.remove("open"); });
+            var sBtn = document.createElement("button");
+            sBtn.type = "button";
+            sBtn.className = "btn btn-sm btn-primary";
+            sBtn.textContent = t("saveBtn");
+            sBtn.addEventListener("click", function () {
+              var np = (document.getElementById("modal-new-user-pw") || {}).value || "";
+              if (np.length >= 6) {
+                u.password = np;
+                saveState();
+              }
+              backdrop.classList.remove("open");
+              renderApp();
+            });
+            actionsEl.appendChild(cBtn);
+            actionsEl.appendChild(sBtn);
+            backdrop.classList.add("open");
+          });
+        });
+
+        document.querySelectorAll("[data-del-user]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var uid = btn.getAttribute("data-del-user");
+            openModal({
+              title: "Supprimer le compte",
+              text: "Confirmer la suppression définitive de ce compte ?",
+              danger: true,
+              showCancel: true,
+              onConfirm: function () {
+                state.users = state.users.filter(function (u) { return u.id !== uid; });
+                saveState();
+                renderApp();
+              }
+            });
+          });
+        });
+
+        /* Paramètres Logo & Réinitialisation */
+        var logoFileInp = document.getElementById("set-logo-file");
+        if (logoFileInp) {
+          logoFileInp.addEventListener("change", function () {
+            var file = logoFileInp.files && logoFileInp.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+              state.settings.logoUrl = String(ev.target.result || "");
+              saveState();
+              renderApp();
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        var brandingForm = document.getElementById("branding-settings-form");
+        if (brandingForm) {
+          brandingForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            state.settings.orgName = ((document.getElementById("set-org-name") || {}).value || "").trim() || "Rocket School";
+            state.settings.logoFallback = ((document.getElementById("set-logo-fallback") || {}).value || "").trim() || "RS";
+            state.settings.orgSubtitle.fr = ((document.getElementById("set-sub-fr") || {}).value || "").trim();
+            state.settings.orgSubtitle.en = ((document.getElementById("set-sub-en") || {}).value || "").trim();
+            var urlVal = ((document.getElementById("set-logo-url") || {}).value || "").trim();
+            if (urlVal) state.settings.logoUrl = urlVal;
+            saveState();
+            renderApp();
+            showAlert("Paramètres enregistrés", "Le logo et l'identité ont été mis à jour.");
+          });
+        }
+
+        var resetLogoBtn = document.getElementById("btn-reset-logo");
+        if (resetLogoBtn) {
+          resetLogoBtn.addEventListener("click", function () {
+            state.settings.logoUrl = "";
+            state.settings.orgName = "Rocket School";
+            state.settings.logoFallback = "RS";
+            saveState();
+            renderApp();
+          });
+        }
+
+        var resetQuizzesBtn = document.getElementById("btn-reset-quizzes-only");
+        if (resetQuizzesBtn) {
+          resetQuizzesBtn.addEventListener("click", function () {
+            openModal({
+              title: t("resetQuizzesOnlyBtn"),
+              text: "Les 2 quiz officiels par défaut seront restaurés. Les comptes utilisateurs seront conservés.",
+              showCancel: true,
+              onConfirm: function () {
+                state.quizzes = getDefaultOfficialQuizzes();
+                saveState();
+                renderApp();
+              }
+            });
+          });
+        }
+
+        var resetAllBtn = document.getElementById("btn-reset-all-app");
+        if (resetAllBtn) {
+          resetAllBtn.addEventListener("click", function () {
+            openModal({
+              title: t("resetAllAppBtn"),
+              text: "Tous les comptes, résultats et paramètres seront effacés afin de revenir à la création du premier compte Administrateur.",
+              danger: true,
+              showCancel: true,
+              onConfirm: function () {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (_e) {}
+                state = createCleanInitialState();
+                saveState();
+                renderApp();
+              }
+            });
+          });
+        }
+      }
+
+      /* ==================== TIMERS TEMPS RÉEL ==================== */
+      function syncTimers() {
+        if (recoveryTimerInterval) {
+          clearInterval(recoveryTimerInterval);
+          recoveryTimerInterval = null;
+        }
+        if (runnerTimerInterval) {
+          clearInterval(runnerTimerInterval);
+          runnerTimerInterval = null;
+        }
+
+        if (!getCurrentUser() && state.session.authMode === "recovery" && state.session.recovery && state.session.recovery.step === 2) {
+          recoveryTimerInterval = setInterval(function () {
+            var el = document.getElementById("rec-countdown");
+            if (!el) return;
+            var rem = Math.max(0, Math.floor(((state.session.recovery.expiresAt || 0) - Date.now()) / 1000));
+            el.textContent = String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
+          }, 1000);
+        }
+
+        if (getCurrentUser() && state.session.runner && state.session.runner.step === "questions") {
+          runnerTimerInterval = setInterval(function () {
+            var el = document.getElementById("runner-timer-badge");
+            if (!el || !state.session.runner) return;
+            var rem = Math.max(0, Math.floor(((state.session.runner.endsAt || 0) - Date.now()) / 1000));
+            el.textContent = "⏱ " + String(Math.floor(rem / 60)).padStart(2, "0") + ":" + String(rem % 60).padStart(2, "0");
+            if (rem === 0) {
+              clearInterval(runnerTimerInterval);
+              gradeAndFinishQuiz();
+            }
+          }, 1000);
+        }
+      }
+
+      /* ==================== BOUCLE DE RENDU PRINCIPALE ==================== */
+      function renderApp() {
+        renderTopbar();
+        var mainEl = document.getElementById("app-main");
+        if (!mainEl) return;
+
+        var user = getCurrentUser();
+        if (!hasAdminAccount()) {
+          mainEl.innerHTML = renderFirstAdminSetupView();
+        } else if (!user) {
+          mainEl.innerHTML = renderLoginOrRecoveryView();
+        } else {
+          mainEl.innerHTML = renderAuthenticatedWorkspace(user);
+        }
+
+        bindEvents();
+        syncTimers();
+      }
+
+      function init() {
+        loadState();
+        renderApp();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
